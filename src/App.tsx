@@ -24,30 +24,14 @@ const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
 const turn = 360 / stops.length
-const rimNames = ['Gateway of India', 'Meenakshi Temple', 'India Gate', 'Hawa Mahal', 'Kerala backwaters', 'Howrah Bridge']
-const rimDetails = [
-  ['Chhatrapati Shivaji Maharaj Terminus', 'Indian giant squirrel', 'Sahyadri waterfall', 'Mangroves and an egret'],
-  ['Banana leaves and jasmine', 'Indian peacock', 'Mahabalipuram Shore Temple', 'Marina Beach'],
-  ['Red Fort', 'Rose-ringed parakeet and bougainvillea', 'Qutub Minar', 'Jamun leaves and marigolds'],
-  ['Amber Fort', 'Desert fox', 'Chand Baori stepwell', 'Khejri tree'],
-  ['Coconut palms', 'Kingfisher and water lilies', 'Traditional nalukettu house', 'Nilgiri tahr and kurinji flowers'],
-  ['Bishnupur terracotta temple', 'Bengal tiger', 'Kolkata yellow taxi', 'Sundarbans mangroves'],
+const panoramaDescriptions = [
+  'A Mumbai local train passes the Sahyadri foothills and the Gateway of India, with a giant squirrel by the coast.',
+  'A peacock stands among banana leaves near the Meenakshi and Shore temples, with Marina Beach on the other side.',
+  'The Red Fort, India Gate and Qutub Minar sit among Delhi’s bougainvillea and jamun trees.',
+  'A camel caravan crosses the dunes below Amber Fort, Hawa Mahal and a stepwell, with a desert fox nearby.',
+  'A houseboat drifts between coconut palms, the Western Ghats and a kingfisher in the Kerala backwaters.',
+  'A Bengal tiger prowls the mangroves beside the Hooghly River, across from Howrah Bridge and a Kolkata taxi.',
 ]
-const rimSlots = [
-  { angle: -71, width: 20, sprite: 0 },
-  { angle: -41, width: 22, sprite: 1 },
-  { angle: -11, width: 26, sprite: null },
-  { angle: 29, width: 23, sprite: 2 },
-  { angle: 66, width: 21, sprite: 3 },
-]
-
-function rimPosition(angle: number) {
-  const radians = angle * Math.PI / 180
-  return {
-    left: `${50 + 49.5 * Math.sin(radians)}%`,
-    top: `${100 - 99 * Math.cos(radians)}%`,
-  }
-}
 
 function Icon({ name, className = 'size-5' }: { name: string; className?: string }) {
   return (
@@ -68,16 +52,19 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
-function RimSprite({ name, index, alt }: { name: string; index: number; alt: string }) {
+function Panorama({ name, alt }: { name: string; alt: string }) {
   const [failed, setFailed] = useState(false)
-  return failed ? <span role="img" aria-label={alt} className="grid size-full place-items-center text-rust"><Icon name="spark" /></span> :
-    <svg role="img" aria-label={alt} viewBox={`${index * 320} 0 320 320`} className="block size-full overflow-hidden">
-      <image href={art(name)} width="1280" height="320" onError={() => setFailed(true)} />
-    </svg>
+  return <svg role="img" aria-label={alt} viewBox="0 0 1000 500" preserveAspectRatio="none" className="absolute inset-0 size-full [opacity:var(--rim-ink,1)]">
+    {failed
+      ? <g><path d="M26 500a474 474 0 0 1 948 0h-243a231 231 0 0 0-462 0Z" fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
+      : <g style={{ transformOrigin: '500px 500px', transform: 'rotate(var(--panorama-angle, 0deg))' }}>
+          <image href={art(name)} width="1000" height="640" onError={() => setFailed(true)} />
+        </g>}
+  </svg>
 }
 
 function Wordmark({ warm = false }: { warm?: boolean }) {
-  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] font-black tracking-[-.055em]"><Icon name="spark" className={`size-5 ${warm ? 'text-clay' : 'text-sun'}`} /> SAFARNAMA</a>
+  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] tracking-[-.025em]"><Icon name="spark" className={`size-5 ${warm ? 'text-clay' : 'text-sun'}`} /> SAFARNAMA</a>
 }
 
 function JourneyNav() {
@@ -106,26 +93,18 @@ function Journey() {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const current = useRef(0)
-  const rim = useRef<(HTMLDivElement | null)[]>([])
   const [active, setActive] = useState(0)
   const stopCount = stops.length - 1
 
   useEffect(() => {
-    for (const stop of stops.slice(1)) {
-      for (const layer of ['arc', 'rim']) new Image().src = art(`${layer}-${stop.id}`)
-    }
+    for (const stop of stops.slice(1)) new Image().src = art(`panorama-${stop.id}`)
   }, [])
 
   function paintRim(stage: HTMLDivElement, chapter: number) {
     const offset = chapter - Math.round(chapter)
     stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
+    stage.style.setProperty('--panorama-angle', `${-offset * 22}deg`)
     stage.style.setProperty('--rim-ink', String(Math.min(1, (0.5 - Math.abs(offset)) * 11)))
-    rim.current.forEach((node, index) => {
-      if (!node) return
-      const { left, top } = rimPosition(rimSlots[index].angle - offset * 13)
-      node.style.left = left
-      node.style.top = top
-    })
   }
 
   useEffect(() => {
@@ -183,13 +162,13 @@ function Journey() {
 
   return (
     <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-label="Explore India">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(85vw,49svh)] [--disc:min(79vw,430px)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(72vw,83svh,780px)] motion-reduce:relative">
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(65vw,49svh)] [--disc:min(88vw,460px)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(72vw,83svh,780px)] motion-reduce:relative">
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
         <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center gap-3 px-5 pt-[clamp(5.1rem,15svh,9rem)] text-center">
           <div aria-live="polite" aria-atomic="true">
             <p className="text-sm font-bold tracking-[.13em] text-rust uppercase">{stops[active].region}</p>
-            <h1 className={`mt-1.5 text-[clamp(2.35rem,5vw,4.6rem)] leading-[.97] font-normal tracking-[-1px] ${stops[active].id === 'kerala' ? 'font-antic-didone' : 'font-journey-heading'}`}>{stops[active].name}</h1>
+            <h1 className="mt-1.5 font-display text-[clamp(2.35rem,5vw,4.6rem)] leading-[.97] tracking-[-1px]">{stops[active].name}</h1>
             <p className="mx-auto mt-2.5 max-w-[38ch] text-sm leading-snug">{stops[active].intro}</p>
           </div>
           <div className="flex items-center gap-2" role="group" aria-label="Journey navigation">
@@ -197,19 +176,14 @@ function Journey() {
             <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden bg-[#dfc8ad] [border-radius:50%_50%_0_0/100%_100%_0_0]" aria-hidden="true">
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden bg-[#dfc8ad] [border-radius:50%_50%_0_0/100%_100%_0_0]">
+          <Panorama key={active} name={`panorama-${stops[active].id}`} alt={panoramaDescriptions[active]} />
           <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M12 400a388 388 0 0 1 776 0" fill="none" stroke="#50456b" strokeWidth="22" />
             <path d="M23 400a377 377 0 0 1 754 0" fill="none" stroke="#795f6c" strokeWidth="1.2" />
             <circle cx="400" cy="400" r="388" fill="none" stroke="#ffe093" strokeWidth="2" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
+            <path d="M215.2 400a184.8 184.8 0 0 1 369.6 0" fill="none" stroke="#aa8980" strokeWidth="1" />
           </svg>
-        </div>
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[2] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 [opacity:var(--rim-ink,1)]">
-          {rimSlots.map(({ angle, width, sprite }, i) => <div key={angle} ref={(node) => { rim.current[i] = node }} style={{ ...rimPosition(angle), width: `${width}%` }} className="absolute aspect-square -translate-x-1/2 -translate-y-full">
-            {sprite === null
-              ? <Art key={active} name={`rim-${stops[active].id}`} alt={rimNames[active]} eager className="size-full object-contain object-bottom" />
-              : <RimSprite key={active} name={`arc-${stops[active].id}`} index={sprite} alt={rimDetails[active][sprite]} />}
-          </div>)}
         </div>
         <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw on the road" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.94)] left-[52%] z-[3] aspect-[1.36] w-[calc(var(--disc)*.18)] -translate-x-1/2 object-contain object-bottom" />
       </div>
@@ -267,7 +241,7 @@ export default function App() {
           <div className="relative mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
             <p className={`${label} mb-3 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 02 / The field guide</p>
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4 md:mb-12">
-              <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] leading-[.91] font-black tracking-[-.067em]">Take a <span className="text-rust">detour.</span></h2>
+              <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] leading-[.91] tracking-[-.035em]">Take a <span className="text-rust">detour.</span></h2>
               <p className="max-w-68 text-base leading-relaxed">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -278,7 +252,7 @@ export default function App() {
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <p className="text-sm font-bold tracking-wider text-[#594294]">{stop.region}</p>
-                  <h3 className="mt-1 font-display text-[2rem] leading-tight font-black tracking-[-.05em]">{stop.name}</h3>
+                  <h3 className="mt-1 font-display text-[2rem] leading-tight tracking-[-.02em]">{stop.name}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed">{stop.intro}</p>
                   <ul className="mt-4 mb-5 grid gap-1.5 text-sm leading-snug">{stop.things.map((thing) => <li key={thing} className="flex gap-2"><Icon name="spark" className="mt-0.5 size-3.5 shrink-0 text-[#7952ac]" />{thing}</li>)}</ul>
                   <button type="button" aria-haspopup="dialog" onClick={() => setDetails(i)} style={{ backgroundColor: stop.color }} className={`${action} mt-auto self-start text-ink hover:brightness-95`}>Explore destination <Icon name="diagonal" className="size-4" /></button>
@@ -292,7 +266,7 @@ export default function App() {
           <div className="mx-auto grid max-w-7xl gap-8 px-6 py-16 md:grid-cols-[1fr_1.12fr] md:items-center md:px-12 md:py-24">
             <div>
               <p className={`${label} mb-4 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 03 / Make it yours</p>
-              <h2 className="font-display text-[clamp(3.2rem,6vw,6rem)] leading-[.9] font-black tracking-[-.065em]">So, where <span className="block text-rust">to next?</span></h2>
+              <h2 className="font-display text-[clamp(3.2rem,6vw,6rem)] leading-[.9] tracking-[-.035em]">So, where <span className="block text-rust">to next?</span></h2>
               <p className="mt-5 max-w-sm leading-relaxed">Tell us where you’re headed and we’ll sketch out a little adventure. No bookings, just good ideas for the road.</p>
             </div>
             <form onSubmit={plan} className="grid gap-4 rounded-3xl border border-[#977bb2] bg-[#efe2fa] p-5 shadow-[6px_6px_0_#9b7eb8] sm:grid-cols-2 md:p-7">
@@ -313,14 +287,14 @@ export default function App() {
             <div><h2 className={`${label} mb-2 text-sun`}>Explore destinations</h2><div className="flex flex-wrap gap-x-4">{stops.map((stop, i) => <button className="min-h-11 text-sm hover:text-sun" key={stop.id} onClick={() => setDetails(i)} aria-haspopup="dialog">{stop.name}</button>)}</div></div>
             <div><h2 className={`${label} mb-2 text-sun`}>Contact</h2><a href="mailto:hello@safarnama.travel" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">hello@safarnama.travel <Icon name="diagonal" className="size-4" /></a></div>
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><p className="font-display text-xl font-bold">The best stories happen along the way.</p><a href="#top" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">Back to top <Icon name="diagonal" className="size-4" /></a></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><p className="font-display text-xl">The best stories happen along the way.</p><a href="#top" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">Back to top <Icon name="diagonal" className="size-4" /></a></div>
         </div>
       </footer>
       {selected && <Modal onClose={() => setDetails(null)}>
         <Art name={`field-${selected.id}`} alt={landscapes[details!]} className="aspect-[2] w-full object-cover" />
         <div className="p-6 md:p-8">
           <p className={`${label} text-[#594294]`}>{selected.region}</p>
-          <h2 id="dialog-title" className="mt-1 font-display text-4xl font-black tracking-[-.055em]">{selected.name}</h2>
+          <h2 id="dialog-title" className="mt-1 font-display text-4xl tracking-[-.02em]">{selected.name}</h2>
           <p className="mt-3">{selected.intro}</p>
           <h3 className="mt-5 font-bold">Three reasons to stop</h3>
           <ol className="mt-2 list-decimal space-y-1 pl-5">{selected.things.map((thing) => <li key={thing}>{thing}</li>)}</ol>
@@ -331,7 +305,7 @@ export default function App() {
         <Art name={`field-${tripStop.id}`} alt="" className="aspect-[2.4] w-full object-cover" />
         <div className="p-6 md:p-8">
           <p className={`${label} text-[#594294]`}>Your trip sketch</p>
-          <h2 id="dialog-title" className="mt-1 font-display text-4xl font-black tracking-[-.05em]">Off to {tripStop.name}!</h2>
+          <h2 id="dialog-title" className="mt-1 font-display text-4xl tracking-[-.02em]">Off to {tripStop.name}!</h2>
           <p className="mt-3">{trip.from.trim()} → {tripStop.city} · {trip.people} {trip.people === '1' ? 'traveller' : 'travellers'}</p>
           <p>{dateLabel(trip.start)} – {dateLabel(trip.end)}</p>
           <h3 className="mt-5 font-bold">Ideas for your route</h3>
