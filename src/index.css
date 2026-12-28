@@ -1,10 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,700..900,70,1;1,9..144,700..900,70,1&family=Space+Grotesk:wght@400..700&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --color-cream: #fff1d8;
+  --color-ink: #2d1d32;
+  --color-sun: #ffdb60;
+  --color-peri: #5547ac;
+}
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
+
+  body { background: var(--color-ink); }
+  button:not(:disabled) { cursor: pointer; }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
     outline: 2px solid currentColor;
@@ -12,6 +26,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     *,
     *::before,
     *::after {
