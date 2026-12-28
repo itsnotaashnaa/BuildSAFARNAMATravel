@@ -1,6 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Antic+Didone&family=Space+Grotesk:wght@400..700&display=swap');
 @import 'tailwindcss';
 
+@custom-variant compact-landscape {
+  @media (orientation: landscape) and (max-height: 520px) {
+    @slot;
+  }
+}
+
 @theme {
   --font-sans: 'Space Grotesk', system-ui, sans-serif;
   --font-display: 'Antic Didone', Georgia, serif;

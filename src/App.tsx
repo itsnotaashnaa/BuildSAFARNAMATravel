@@ -69,7 +69,7 @@ function JourneyNav() {
   const [menu, setMenu] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   return (
-    <header className="absolute inset-x-0 top-0 z-30 px-5 md:px-10" onKeyDown={(event) => {
+    <header className="absolute inset-x-0 top-0 z-30 px-4 pt-[env(safe-area-inset-top)] sm:px-5 md:px-10" onKeyDown={(event) => {
       if (event.key === 'Escape' && menu) { setMenu(false); trigger.current?.focus() }
     }}>
       <div className="relative mx-auto flex max-w-[1480px] items-center justify-between gap-4 border-b border-rust/25 py-2 md:py-3">
@@ -77,8 +77,8 @@ function JourneyNav() {
         <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex lg:gap-9">
           <a href="#about" className="inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-rust">About</a>
         </nav>
-        <button ref={trigger} type="button" aria-expanded={menu} aria-controls="mobile-navigation" onClick={() => setMenu(!menu)} className="min-h-11 rounded-full border border-rust/50 px-4 text-sm font-bold text-rust md:hidden">{menu ? 'Close' : 'Menu'}</button>
-        <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menu} className="absolute inset-x-0 top-full rounded-b-xl border border-rust/30 bg-cream p-2 shadow-lg md:hidden">
+        <button ref={trigger} type="button" aria-expanded={menu} aria-controls="mobile-navigation" onClick={() => setMenu(!menu)} className="min-h-11 shrink-0 rounded-full border border-rust/50 px-4 text-sm font-bold text-rust md:hidden">{menu ? 'Close' : 'Menu'}</button>
+        <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menu} className="absolute inset-x-0 top-full max-h-[calc(100svh_-_5rem_-_env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-b-xl border border-rust/30 bg-cream p-2 shadow-lg md:hidden">
           {nav.map(([text, href]) => <a key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-semibold hover:bg-[#efc6aa]">{text}<Icon name="diagonal" className="size-4" /></a>)}
         </nav>
       </div>
@@ -164,22 +164,22 @@ function Journey() {
   }
 
   return (
-    <section id="explore" ref={section} className="relative h-[435svh] [container-type:inline-size] motion-reduce:h-auto" aria-label="Explore India">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--disc:min(105.485cqw,86svh)] [--arc-height:calc(var(--disc)*.5)] md:[--disc:min(105.485cqw,max(16rem,calc(174svh_-_24rem)))] motion-reduce:relative">
+    <section id="explore" ref={section} className="relative h-[350svh] [container-type:inline-size] md:h-[435svh] motion-reduce:h-auto!" aria-label="Explore India">
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--disc:min(105.485cqw,82svh)] [--arc-height:calc(var(--disc)*.5)] [--wheel-center:50%] md:[--disc:min(105.485cqw,max(16rem,calc(174svh_-_24rem)))] motion-reduce:relative compact-landscape:[--disc:min(53cqw,114svh)]! compact-landscape:[--wheel-center:74%]">
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
-        <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center gap-3 px-5 pt-[clamp(5.1rem,15svh,9rem)] text-center">
+        <div className="absolute inset-x-0 top-[calc(3.95rem_+_env(safe-area-inset-top))] bottom-[var(--arc-height)] z-10 mx-auto flex w-full max-w-lg flex-col items-center justify-center gap-4 px-4 py-2 text-center md:relative md:inset-auto md:justify-start md:gap-3 md:px-5 md:pt-[clamp(5.1rem,15svh,9rem)] md:pb-0 compact-landscape:absolute! compact-landscape:top-[calc(4.25rem_+_env(safe-area-inset-top))]! compact-landscape:right-auto! compact-landscape:bottom-0! compact-landscape:left-0! compact-landscape:w-[48%]! compact-landscape:items-start! compact-landscape:justify-center! compact-landscape:gap-2! compact-landscape:px-6! compact-landscape:py-1! compact-landscape:text-left!">
           <div aria-live="polite" aria-atomic="true">
             <p className="text-sm font-bold tracking-[.13em] text-rust uppercase">{stops[active].region}</p>
-            <h1 className="mt-1.5 font-display text-[clamp(2.35rem,5vw,4.6rem)] leading-[.97] tracking-[-1px]">{stops[active].name}</h1>
-            <p className="mx-auto mt-2.5 max-w-[38ch] text-sm leading-snug">{stops[active].intro}</p>
+            <h1 className="mt-1.5 font-display text-[clamp(2.25rem,11cqw,3.7rem)] leading-[.97] tracking-[-1px] md:text-[clamp(2.35rem,5vw,4.6rem)] compact-landscape:text-[clamp(1.8rem,6.5svh,2.75rem)]!">{stops[active].name}</h1>
+            <p className="mx-auto mt-2.5 max-w-[31ch] text-sm leading-snug md:max-w-[38ch] compact-landscape:mx-0 compact-landscape:mt-1.5">{stops[active].intro}</p>
           </div>
-          <div className="flex items-center gap-2" role="group" aria-label="Journey navigation">
-            <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/50 text-center text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50"><Icon name="left" /></button>
-            <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
+          <div className="flex shrink-0 items-center gap-3 md:gap-2" role="group" aria-label="Journey navigation">
+            <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-12 place-items-center rounded-full border border-rust/50 text-center text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50 md:size-11"><Icon name="left" /></button>
+            <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-12 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50 md:size-11"><Icon name="right" /></button>
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden">
+        <div className="pointer-events-none absolute bottom-0 left-[var(--wheel-center)] z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden">
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M20.8 400a379.2 379.2 0 0 1 758.4 0Z" fill="#dfc8ad" />
           </svg>
@@ -193,7 +193,7 @@ function Journey() {
             <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-[var(--wheel-center)] z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
       </div>
     </section>
   )
@@ -206,10 +206,10 @@ function Modal({ children, onClose }: { children: ReactNode; onClose: () => void
     dialog.showModal()
     return () => { dialog.close() }
   }, [])
-  return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 m-auto max-h-[88svh] w-[min(92vw,560px)] overflow-auto rounded-3xl bg-cream p-0 text-ink shadow-2xl backdrop:bg-[#211635]/80">
+  return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-cream p-0 text-ink shadow-2xl backdrop:bg-[#211635]/80 sm:inset-0 sm:m-auto sm:w-[min(92vw,560px)] sm:rounded-3xl">
     <div className="relative">
       <button type="button" autoFocus aria-label="Close" onClick={onClose} className="absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-full bg-cream text-ink hover:bg-sun"><Icon name="close" /></button>
-      {children}
+      <div className="max-h-[88dvh] overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0">{children}</div>
     </div>
   </dialog>
 }
@@ -238,7 +238,7 @@ export default function App() {
     setTrip({ from: String(form.get('from')), to: destination, start, end: String(form.get('end')), people: String(form.get('people')) })
   }
 
-  const field = 'mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#8f78a0] bg-[#f9edff] px-3 text-base text-ink'
+  const field = 'mt-2 block h-12 w-full min-w-0 rounded-xl border border-[#8f78a0] bg-[#f9edff] px-3 text-base text-ink'
 
   return (
     <>
@@ -246,10 +246,10 @@ export default function App() {
         <Journey />
         <section id="destinations" className="relative bg-cream text-ink">
           <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:url(/art/grain.svg)]" />
-          <div className="relative mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
+          <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:px-12 md:py-24">
             <p className={`${label} mb-3 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 02 / The field guide</p>
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4 md:mb-12">
-              <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] leading-[.91] tracking-[-.035em]">Take a <span className="text-rust">detour.</span></h2>
+              <h2 className="font-display text-[clamp(2.65rem,7vw,6.5rem)] leading-[.91] tracking-[-.035em]">Take a <span className="text-rust">detour.</span></h2>
               <p className="max-w-68 text-base leading-relaxed">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -263,7 +263,7 @@ export default function App() {
                   <h3 className="mt-1 font-display text-[2rem] leading-tight tracking-[-.02em]">{stop.name}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed">{stop.intro}</p>
                   <ul className="mt-4 mb-5 grid gap-1.5 text-sm leading-snug">{stop.things.map((thing) => <li key={thing} className="flex gap-2"><Icon name="spark" className="mt-0.5 size-3.5 shrink-0 text-[#7952ac]" />{thing}</li>)}</ul>
-                  <button type="button" aria-haspopup="dialog" onClick={() => setDetails(i)} style={{ backgroundColor: stop.color }} className={`${action} mt-auto self-start text-ink hover:brightness-95`}>Explore destination <Icon name="diagonal" className="size-4" /></button>
+                  <button type="button" aria-haspopup="dialog" onClick={() => setDetails(i)} style={{ backgroundColor: stop.color }} className={`${action} mt-auto w-full justify-between text-ink hover:brightness-95 sm:w-auto sm:justify-center sm:self-start`}>Explore destination <Icon name="diagonal" className="size-4 shrink-0" /></button>
                 </div>
               </article>)}
             </div>
@@ -271,13 +271,13 @@ export default function App() {
         </section>
         <section id="plan" className="relative isolate bg-[#d8c2f0] text-ink">
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-25 [background-image:url(/art/grain.svg)]" />
-          <div className="mx-auto grid max-w-7xl gap-8 px-6 py-16 md:grid-cols-[1fr_1.12fr] md:items-center md:px-12 md:py-24">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] md:items-center md:px-12 md:py-24">
             <div>
               <p className={`${label} mb-4 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 03 / Make it yours</p>
-              <h2 className="font-display text-[clamp(3.2rem,6vw,6rem)] leading-[.9] tracking-[-.035em]">So, where <span className="block text-rust">to next?</span></h2>
+              <h2 className="font-display text-[clamp(2.8rem,6vw,6rem)] leading-[.9] tracking-[-.035em]">So, where <span className="block text-rust">to next?</span></h2>
               <p className="mt-5 max-w-sm leading-relaxed">Tell us where you’re headed and we’ll sketch out a little adventure. No bookings, just good ideas for the road.</p>
             </div>
-            <form onSubmit={plan} className="grid gap-4 rounded-3xl border border-[#977bb2] bg-[#efe2fa] p-5 shadow-[6px_6px_0_#9b7eb8] sm:grid-cols-2 md:p-7">
+            <form onSubmit={plan} className="grid min-w-0 grid-cols-1 gap-4 rounded-3xl border border-[#977bb2] bg-[#efe2fa] p-4 shadow-[6px_6px_0_#9b7eb8] sm:grid-cols-2 sm:p-5 md:grid-cols-1 lg:grid-cols-2 lg:p-7">
               <label className="min-w-0 text-sm font-bold">Departure city<input className={field} name="from" required pattern={'.*\\S.*'} placeholder="e.g. Pune" /></label>
               <label className="min-w-0 text-sm font-bold">Destination<select className={field} required value={destination} onChange={(event) => setDestination(event.target.value)}><option value="">Choose a stop</option>{stops.map((stop) => <option key={stop.id} value={stop.id}>{stop.name}</option>)}</select></label>
               <label className="min-w-0 text-sm font-bold">Depart on<input type="date" className={field} required min={today} value={start} onChange={(event) => setStart(event.target.value)} /></label>
@@ -289,10 +289,10 @@ export default function App() {
         </section>
       </main>
       <footer id="about" className="bg-ink text-cream">
-        <div className="mx-auto max-w-7xl px-6 pt-12 pb-7 md:px-12">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-7 sm:px-6 md:px-12">
           <div className="grid gap-8 border-b border-cream/30 pb-10 md:grid-cols-[1.35fr_1fr_.85fr]">
             <div><Wordmark /><p className="mt-2 max-w-sm text-sm leading-relaxed">An illustrated travel journal for the incurably curious, seen from the back seat of an Indian auto rickshaw.</p></div>
-            <div><h2 className={`${label} mb-2 text-sun`}>Explore destinations</h2><div className="flex flex-wrap gap-x-4">{stops.map((stop, i) => <button className="min-h-11 text-sm hover:text-sun" key={stop.id} onClick={() => setDetails(i)} aria-haspopup="dialog">{stop.name}</button>)}</div></div>
+            <div><h2 className={`${label} mb-2 text-sun`}>Explore destinations</h2><div className="grid grid-cols-2 gap-x-4 sm:flex sm:flex-wrap">{stops.map((stop, i) => <button className="min-h-11 text-left text-sm hover:text-sun" key={stop.id} onClick={() => setDetails(i)} aria-haspopup="dialog">{stop.name}</button>)}</div></div>
             <div><h2 className={`${label} mb-2 text-sun`}>Contact</h2><a href="mailto:hello@safarnama.travel" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">hello@safarnama.travel <Icon name="diagonal" className="size-4" /></a></div>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><p className="font-display text-xl">The best stories happen along the way.</p><a href="#top" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">Back to top <Icon name="diagonal" className="size-4" /></a></div>
