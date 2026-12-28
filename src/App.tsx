@@ -23,7 +23,7 @@ const landscapes = [
 const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
-const turn = 360 / stops.length
+const turn = 180
 const panoramaDescriptions = [
   'A Mumbai local train passes the Sahyadri foothills and the Gateway of India, with a giant squirrel by the coast.',
   'A peacock stands among banana leaves near the Meenakshi and Shore temples, with Marina Beach on the other side.',
@@ -52,15 +52,13 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
-function Panorama({ name, alt }: { name: string; alt: string }) {
+function Panorama({ name, initial, register }: { name: string; initial: boolean; register: (node: SVGGElement | null) => void }) {
   const [failed, setFailed] = useState(false)
-  return <svg role="img" aria-label={alt} viewBox="0 0 1000 500" preserveAspectRatio="none" className="absolute inset-0 size-full [opacity:var(--rim-ink,1)]">
+  return <g ref={register} visibility={initial ? 'visible' : 'hidden'} clipPath="url(#panorama-sector)">
     {failed
-      ? <g><path d="M26 500a474 474 0 0 1 948 0h-243a231 231 0 0 0-462 0Z" fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
-      : <g style={{ transformOrigin: '500px 500px', transform: 'rotate(var(--panorama-angle, 0deg))' }}>
-          <image href={art(name)} width="1000" height="640" onError={() => setFailed(true)} />
-        </g>}
-  </svg>
+      ? <g><path d="M26 502v-2a474 474 0 0 1 948 0v2h-243v-2a231 231 0 0 0-462 0v2Z" fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
+      : <image href={art(name)} width="1000" height="640" onError={() => setFailed(true)} />}
+  </g>
 }
 
 function Wordmark({ warm = false }: { warm?: boolean }) {
@@ -92,6 +90,7 @@ function JourneyNav() {
 function Journey() {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
+  const sectors = useRef<Array<SVGGElement | null>>([])
   const current = useRef(0)
   const [active, setActive] = useState(0)
   const stopCount = stops.length - 1
@@ -101,10 +100,15 @@ function Journey() {
   }, [])
 
   function paintRim(stage: HTMLDivElement, chapter: number) {
-    const offset = chapter - Math.round(chapter)
+    const outgoing = Math.floor(chapter)
     stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
-    stage.style.setProperty('--panorama-angle', `${-offset * 22}deg`)
-    stage.style.setProperty('--rim-ink', String(Math.min(1, (0.5 - Math.abs(offset)) * 11)))
+    // Adjacent half-turn panels share the same pivot and meet along a radial edge.
+    sectors.current.forEach((panel, index) => {
+      if (!panel) return
+      const visible = index === outgoing || (index === outgoing + 1 && chapter > outgoing)
+      panel.setAttribute('visibility', visible ? 'visible' : 'hidden')
+      if (visible) panel.setAttribute('transform', `rotate(${(index - chapter) * turn} 500 500)`)
+    })
   }
 
   useEffect(() => {
@@ -161,8 +165,8 @@ function Journey() {
   }
 
   return (
-    <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-label="Explore India">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--disc:105.485%] [--arc-height:min(65vw,49svh)] md:[--arc-height:min(52.75vw,61svh,max(5rem,calc(100svh_-_15.5rem)))] motion-reduce:relative">
+    <section id="explore" ref={section} className="relative h-[435svh] [container-type:inline-size] motion-reduce:h-auto" aria-label="Explore India">
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--disc:min(105.485cqw,86svh)] [--arc-height:calc(var(--disc)*.5)] md:[--disc:min(105.485cqw,max(16rem,calc(174svh_-_24rem)))] motion-reduce:relative">
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
         <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center gap-3 px-5 pt-[clamp(5.1rem,15svh,9rem)] text-center">
@@ -177,18 +181,21 @@ function Journey() {
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden">
-          <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
+          <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M20.8 400a379.2 379.2 0 0 1 758.4 0Z" fill="#dfc8ad" />
           </svg>
-          <Panorama key={active} name={`panorama-${stops[active].id}`} alt={panoramaDescriptions[active]} />
-          <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
+          <svg viewBox="0 0 1000 500" role="img" aria-label={panoramaDescriptions[active]} className="absolute inset-0 size-full">
+            <defs><clipPath id="panorama-sector"><rect width="1000" height="502" /></clipPath></defs>
+            {stops.map((stop, index) => <Panorama key={stop.id} name={`panorama-${stop.id}`} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
+          </svg>
+          <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
             <path d="M211 400a189 189 0 0 1 378 0M239 400a161 161 0 0 1 322 0" fill="none" stroke="#aa8980" strokeWidth="1.5" />
             <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <div className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.38)] left-1/2 z-[2] h-[calc(var(--arc-height)*.032)] w-[min(calc(var(--disc)*.21),34svh)] -translate-x-1/2 rounded-[50%] bg-ink/40 blur-[2px]" aria-hidden="true" />
-        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[min(calc(var(--disc)*.26),42svh)] -translate-x-1/2 object-contain object-bottom" />
+        <div className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.38)] left-1/2 z-[2] h-[calc(var(--arc-height)*.032)] w-[calc(var(--disc)*.21)] -translate-x-1/2 rounded-[50%] bg-ink/40 blur-[2px]" aria-hidden="true" />
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
       </div>
     </section>
   )
