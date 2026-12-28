@@ -24,13 +24,14 @@ const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
 const turn = 180
+const segmentOutline = 'M26 502v-2a474 474 0 0 1 948 0v2H731v-2a231 231 0 0 0-462 0v2Z'
 const panoramaDescriptions = [
-  'A Mumbai local train passes the Sahyadri foothills and the Gateway of India, with a giant squirrel by the coast.',
-  'A peacock stands among banana leaves near the Meenakshi and Shore temples, with Marina Beach on the other side.',
-  'The Red Fort, India Gate and Qutub Minar sit among Delhi’s bougainvillea and jamun trees.',
-  'A camel caravan crosses the dunes below Amber Fort, Hawa Mahal and a stepwell, with a desert fox nearby.',
-  'A houseboat drifts between coconut palms, the Western Ghats and a kingfisher in the Kerala backwaters.',
-  'A Bengal tiger prowls the mangroves beside the Hooghly River, across from Howrah Bridge and a Kolkata taxi.',
+  'Mumbai’s Gateway of India, a local train and a Malabar giant squirrel in a coastal Maharashtra collage.',
+  'Tamil Nadu’s Meenakshi Temple and Mamallapuram Shore Temple, with a peacock among banana leaves.',
+  'Delhi’s Red Fort, India Gate and Qutub Minar framed by bougainvillea.',
+  'Jaipur’s Hawa Mahal, a camel in the Thar Desert and the Chand Baori stepwell in a Rajasthan collage.',
+  'A thatched kettuvallam houseboat amid coconut palms, water lilies and a kingfisher in Kerala’s backwaters.',
+  'West Bengal’s Howrah Bridge, a yellow Kolkata taxi, a terracotta temple and a Bengal tiger among mangroves.',
 ]
 
 function Icon({ name, className = 'size-5' }: { name: string; className?: string }) {
@@ -54,10 +55,12 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
 
 function Panorama({ name, initial, register }: { name: string; initial: boolean; register: (node: SVGGElement | null) => void }) {
   const [failed, setFailed] = useState(false)
-  return <g ref={register} visibility={initial ? 'visible' : 'hidden'} clipPath="url(#panorama-sector)">
+  return <g ref={register} visibility={initial ? 'visible' : 'hidden'}>
     {failed
-      ? <g><path d="M26 502v-2a474 474 0 0 1 948 0v2h-243v-2a231 231 0 0 0-462 0v2Z" fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
-      : <image href={art(name)} width="1000" height="640" onError={() => setFailed(true)} />}
+      ? <g><path d={segmentOutline} fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
+      : <image href={art(name)} width="1000" height="502" preserveAspectRatio="xMidYMid slice" clipPath="url(#panorama-sector)" onError={() => setFailed(true)} />}
+    <path d={segmentOutline} fill="none" stroke="#50456b" strokeWidth="7" />
+    <path d={segmentOutline} fill="none" stroke="#f4ddad" strokeWidth="2" />
   </g>
 }
 
@@ -95,7 +98,7 @@ function Journey() {
   const stopCount = stops.length - 1
 
   useEffect(() => {
-    for (const stop of stops.slice(1)) new Image().src = art(`panorama-${stop.id}`)
+    for (const stop of stops.slice(1)) new Image().src = art(`atlas-${stop.id}`)
   }, [])
 
   function paintRim(stage: HTMLDivElement, chapter: number) {
@@ -184,8 +187,8 @@ function Journey() {
             <path d="M20.8 400a379.2 379.2 0 0 1 758.4 0Z" fill="#dfc8ad" />
           </svg>
           <svg viewBox="0 0 1000 500" role="img" aria-label={panoramaDescriptions[active]} className="absolute inset-0 size-full">
-            <defs><clipPath id="panorama-sector"><rect width="1000" height="502" /></clipPath></defs>
-            {stops.map((stop, index) => <Panorama key={stop.id} name={`panorama-${stop.id}`} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
+            <defs><clipPath id="panorama-sector"><path d={segmentOutline} /></clipPath></defs>
+            {stops.map((stop, index) => <Panorama key={stop.id} name={`atlas-${stop.id}`} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
           </svg>
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
