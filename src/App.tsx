@@ -36,7 +36,12 @@ const panoramaDescriptions = [
 function Icon({ name, className = 'size-5' }: { name: string; className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {name === 'spark' ? <path d="M12 1.5c.8 6.8 3.7 9.7 10.5 10.5-6.8.8-9.7 3.7-10.5 10.5C11.2 15.7 8.3 12.8 1.5 12 8.3 11.2 11.2 8.3 12 1.5Z" fill="currentColor" stroke="none" /> :
+      {name === 'chakra' ? <>
+        <circle cx="12" cy="12" r="10.25" strokeWidth="1.25" />
+        {Array.from({ length: 24 }, (_, i) => <path key={i} d="M12 9.5V2" strokeWidth=".67" transform={`rotate(${i * 15} 12 12)`} />)}
+        <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+      </> :
+        name === 'spark' ? <path d="M12 1.5c.8 6.8 3.7 9.7 10.5 10.5-6.8.8-9.7 3.7-10.5 10.5C11.2 15.7 8.3 12.8 1.5 12 8.3 11.2 11.2 8.3 12 1.5Z" fill="currentColor" stroke="none" /> :
         name === 'down' ? <path d="M12 4v15m-6-6 6 6 6-6" /> :
         name === 'diagonal' ? <path d="M5 19 19 5M8 5h11v11" /> :
         name === 'left' ? <path d="M20 12H4m6-6-6 6 6 6" /> :
@@ -253,16 +258,16 @@ export default function App() {
               <p className="max-w-68 text-base leading-relaxed">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {stops.map((stop, i) => <article key={stop.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-ink/25 bg-[#fff2e0]">
+              {stops.map((stop, i) => <article key={stop.id} className="flex flex-col overflow-hidden rounded-[22px] border border-ink/25 bg-[#fff2e0]">
                 <div className="relative overflow-hidden">
-                  <Art name={`field-${stop.id}`} alt={landscapes[i]} className="aspect-[1.65] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <Art name={`field-${stop.id}`} alt={landscapes[i]} className="aspect-[1.65] w-full object-cover" />
                   <span className="absolute top-3 left-3 rounded-full bg-cream px-3 py-1.5 text-xs font-bold tracking-widest">STOP {number(i)}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <p className="text-sm font-bold tracking-wider text-[#594294]">{stop.region}</p>
                   <h3 className="mt-1 font-display text-[2rem] leading-tight tracking-[-.02em]">{stop.name}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed">{stop.intro}</p>
-                  <ul className="mt-4 mb-5 grid gap-1.5 text-sm leading-snug">{stop.things.map((thing) => <li key={thing} className="flex gap-2"><Icon name="spark" className="mt-0.5 size-3.5 shrink-0 text-[#7952ac]" />{thing}</li>)}</ul>
+                  <ul className="mt-4 mb-5 grid gap-1.5 text-sm leading-snug">{stop.things.map((thing) => <li key={thing} className="flex gap-2"><Icon name="chakra" className="mt-0.5 size-4 shrink-0 text-[#000080]" />{thing}</li>)}</ul>
                   <button type="button" aria-haspopup="dialog" onClick={() => setDetails(i)} style={{ backgroundColor: stop.color }} className={`${action} mt-auto w-full justify-between text-ink hover:brightness-95 sm:w-auto sm:justify-center sm:self-start`}>Explore destination <Icon name="diagonal" className="size-4 shrink-0" /></button>
                 </div>
               </article>)}
