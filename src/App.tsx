@@ -25,16 +25,27 @@ const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-f
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
 const turn = 360 / stops.length
 const rimNames = ['Gateway of India', 'Meenakshi Temple', 'India Gate', 'Hawa Mahal', 'Kerala backwaters', 'Howrah Bridge']
+const rimDetails = [
+  ['Chhatrapati Shivaji Maharaj Terminus', 'Indian giant squirrel', 'Sahyadri waterfall', 'Mangroves and an egret'],
+  ['Banana leaves and jasmine', 'Indian peacock', 'Mahabalipuram Shore Temple', 'Marina Beach'],
+  ['Red Fort', 'Rose-ringed parakeet and bougainvillea', 'Qutub Minar', 'Jamun leaves and marigolds'],
+  ['Amber Fort', 'Desert fox', 'Chand Baori stepwell', 'Khejri tree'],
+  ['Coconut palms', 'Kingfisher and water lilies', 'Traditional nalukettu house', 'Nilgiri tahr and kurinji flowers'],
+  ['Bishnupur terracotta temple', 'Bengal tiger', 'Kolkata yellow taxi', 'Sundarbans mangroves'],
+]
+const rimSlots = [
+  { angle: -71, width: 20, sprite: 0 },
+  { angle: -41, width: 22, sprite: 1 },
+  { angle: -11, width: 26, sprite: null },
+  { angle: 29, width: 23, sprite: 2 },
+  { angle: 66, width: 21, sprite: 3 },
+]
 
-function rimPosition(index: number, chapter: number) {
-  const count = stops.length
-  const offset = (((index - chapter + 2.5) % count + count) % count) - 3
-  const angle = offset * 25
+function rimPosition(angle: number) {
   const radians = angle * Math.PI / 180
   return {
     left: `${50 + 49.5 * Math.sin(radians)}%`,
     top: `${100 - 99 * Math.cos(radians)}%`,
-    opacity: Math.min(1, (75 - Math.abs(angle)) / 8),
   }
 }
 
@@ -55,6 +66,14 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
   const [failed, setFailed] = useState(false)
   return failed ? <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`${className} grid place-items-center bg-[#5b58a4] text-cream`}><Icon name="spark" className="size-12" /></div> :
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
+}
+
+function RimSprite({ name, index, alt }: { name: string; index: number; alt: string }) {
+  const [failed, setFailed] = useState(false)
+  return failed ? <span role="img" aria-label={alt} className="grid size-full place-items-center text-rust"><Icon name="spark" /></span> :
+    <svg role="img" aria-label={alt} viewBox={`${index * 320} 0 320 320`} className="block size-full overflow-hidden">
+      <image href={art(name)} width="1280" height="320" onError={() => setFailed(true)} />
+    </svg>
 }
 
 function Wordmark({ warm = false }: { warm?: boolean }) {
@@ -91,14 +110,21 @@ function Journey() {
   const [active, setActive] = useState(0)
   const stopCount = stops.length - 1
 
+  useEffect(() => {
+    for (const stop of stops.slice(1)) {
+      for (const layer of ['arc', 'rim']) new Image().src = art(`${layer}-${stop.id}`)
+    }
+  }, [])
+
   function paintRim(stage: HTMLDivElement, chapter: number) {
+    const offset = chapter - Math.round(chapter)
     stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
+    stage.style.setProperty('--rim-ink', String(Math.min(1, (0.5 - Math.abs(offset)) * 11)))
     rim.current.forEach((node, index) => {
       if (!node) return
-      const { left, top, opacity } = rimPosition(index, chapter)
+      const { left, top } = rimPosition(rimSlots[index].angle - offset * 13)
       node.style.left = left
       node.style.top = top
-      node.style.opacity = String(opacity)
     })
   }
 
@@ -167,7 +193,7 @@ function Journey() {
             <p className="mx-auto mt-2.5 max-w-[38ch] text-sm leading-snug">{stops[active].intro}</p>
           </div>
           <div className="flex items-center gap-2" role="group" aria-label="Journey navigation">
-            <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/50 text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50"><Icon name="left" /></button>
+            <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/50 text-center text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50"><Icon name="left" /></button>
             <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
           </div>
         </div>
@@ -178,9 +204,11 @@ function Journey() {
             <circle cx="400" cy="400" r="388" fill="none" stroke="#ffe093" strokeWidth="2" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[2] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2">
-          {stops.map((stop, i) => <div key={stop.id} ref={(node) => { rim.current[i] = node }} style={rimPosition(i, 0)} className="absolute aspect-square w-[20%] -translate-x-1/2 -translate-y-full md:w-[19%]">
-            <Art name={`rim-${stop.id}`} alt={`${rimNames[i]}, ${stop.name}`} eager className="size-full object-contain object-bottom" />
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[2] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 [opacity:var(--rim-ink,1)]">
+          {rimSlots.map(({ angle, width, sprite }, i) => <div key={angle} ref={(node) => { rim.current[i] = node }} style={{ ...rimPosition(angle), width: `${width}%` }} className="absolute aspect-square -translate-x-1/2 -translate-y-full">
+            {sprite === null
+              ? <Art key={active} name={`rim-${stops[active].id}`} alt={rimNames[active]} eager className="size-full object-contain object-bottom" />
+              : <RimSprite key={active} name={`arc-${stops[active].id}`} index={sprite} alt={rimDetails[active][sprite]} />}
           </div>)}
         </div>
         <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw on the road" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.94)] left-[52%] z-[3] aspect-[1.36] w-[calc(var(--disc)*.18)] -translate-x-1/2 object-contain object-bottom" />
