@@ -176,16 +176,19 @@ function Journey() {
             <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden bg-[#dfc8ad] [border-radius:50%_50%_0_0/100%_100%_0_0]">
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden">
+          <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
+            <path d="M20.8 400a379.2 379.2 0 0 1 758.4 0Z" fill="#dfc8ad" />
+          </svg>
           <Panorama key={active} name={`panorama-${stops[active].id}`} alt={panoramaDescriptions[active]} />
           <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
-            <path d="M12 400a388 388 0 0 1 776 0" fill="none" stroke="#50456b" strokeWidth="22" />
-            <path d="M23 400a377 377 0 0 1 754 0" fill="none" stroke="#795f6c" strokeWidth="1.2" />
-            <circle cx="400" cy="400" r="388" fill="none" stroke="#ffe093" strokeWidth="2" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
-            <path d="M215.2 400a184.8 184.8 0 0 1 369.6 0" fill="none" stroke="#aa8980" strokeWidth="1" />
+            <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
+            <path d="M211 400a189 189 0 0 1 378 0M239 400a161 161 0 0 1 322 0" fill="none" stroke="#aa8980" strokeWidth="1.5" />
+            <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw on the road" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.94)] left-[52%] z-[3] aspect-[1.36] w-[calc(var(--disc)*.18)] -translate-x-1/2 object-contain object-bottom" />
+        <div className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.38)] left-1/2 z-[2] h-[calc(var(--disc)*.016)] w-[calc(var(--disc)*.21)] -translate-x-1/2 rounded-[50%] bg-ink/40 blur-[2px]" aria-hidden="true" />
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
       </div>
     </section>
   )
