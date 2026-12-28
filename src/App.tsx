@@ -24,6 +24,19 @@ const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
 const turn = 360 / stops.length
+const rimNames = ['Gateway of India', 'Meenakshi Temple', 'India Gate', 'Hawa Mahal', 'Kerala backwaters', 'Howrah Bridge']
+
+function rimPosition(index: number, chapter: number) {
+  const count = stops.length
+  const offset = (((index - chapter + 2.5) % count + count) % count) - 3
+  const angle = offset * 25
+  const radians = angle * Math.PI / 180
+  return {
+    left: `${50 + 49.5 * Math.sin(radians)}%`,
+    top: `${100 - 99 * Math.cos(radians)}%`,
+    opacity: Math.min(1, (75 - Math.abs(angle)) / 8),
+  }
+}
 
 function Icon({ name, className = 'size-5' }: { name: string; className?: string }) {
   return (
@@ -74,15 +87,20 @@ function Journey() {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const current = useRef(0)
+  const rim = useRef<(HTMLDivElement | null)[]>([])
   const [active, setActive] = useState(0)
   const stopCount = stops.length - 1
 
-  useEffect(() => {
-    stops.slice(1).forEach((stop) => {
-      const image = new Image()
-      image.src = art(`field-${stop.id}`)
+  function paintRim(stage: HTMLDivElement, chapter: number) {
+    stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
+    rim.current.forEach((node, index) => {
+      if (!node) return
+      const { left, top, opacity } = rimPosition(index, chapter)
+      node.style.left = left
+      node.style.top = top
+      node.style.opacity = String(opacity)
     })
-  }, [])
+  }
 
   useEffect(() => {
     const el = section.current!
@@ -100,11 +118,7 @@ function Journey() {
       position = reduce.matches || settled ? target : position + (target - position) * (1 - Math.exp(-dt / 92))
       const chapter = position * stopCount
       const step = Math.round(chapter)
-      const offset = chapter - step
-      const visibility = Math.min(1, (0.5 - Math.abs(offset)) * 15)
-      stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
-      stage.style.setProperty('--scene-angle', reduce.matches ? '0deg' : `${-offset * 6}deg`)
-      stage.style.setProperty('--scene-ink', reduce.matches ? '1' : String(visibility))
+      paintRim(stage, chapter)
       if (current.current !== step) {
         current.current = step
         setActive(step)
@@ -135,9 +149,7 @@ function Journey() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       current.current = index
       setActive(index)
-      stage.style.setProperty('--journey-angle', `${-index * turn}deg`)
-      stage.style.setProperty('--scene-angle', '0deg')
-      stage.style.setProperty('--scene-ink', '1')
+      paintRim(stage, index)
       return
     }
     window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + (el.offsetHeight - stage.offsetHeight) * index / stopCount, behavior: 'smooth' })
@@ -145,30 +157,33 @@ function Journey() {
 
   return (
     <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-label="Explore India">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(65vw,43svh)] [--disc:min(115vw,86svh)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(88vw,132svh,1280px)] motion-reduce:relative">
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(85vw,49svh)] [--disc:min(79vw,430px)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(72vw,83svh,780px)] motion-reduce:relative">
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
-        <div className="relative z-10 mx-auto flex max-w-[1480px] flex-col gap-5 px-5 pt-[5.1rem] md:flex-row md:items-start md:justify-between md:px-10 md:pt-[clamp(5.75rem,13svh,8.25rem)]">
-          <div className="flex max-w-md flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-rust/25 pt-3 md:w-[clamp(12rem,21vw,19rem)] md:flex-col md:items-start md:justify-start md:gap-y-3">
-            <div aria-live="polite" aria-atomic="true" className={stops[active].id === 'delhi' ? 'text-center' : undefined}>
-              <p className="text-sm font-bold tracking-[.11em] text-rust uppercase">{stops[active].region}</p>
-              <h2 className="mt-1 font-display text-[clamp(1.55rem,2.7vw,2.8rem)] leading-none font-black tracking-[-.055em]">{stops[active].name}</h2>
-              <p className="mt-2 hidden max-w-[24ch] text-sm leading-snug md:block">{stops[active].intro}</p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Journey navigation">
-              <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/50 text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50"><Icon name="left" /></button>
-              <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
-            </div>
+        <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center gap-3 px-5 pt-[clamp(5.1rem,15svh,9rem)] text-center">
+          <div aria-live="polite" aria-atomic="true">
+            <p className="text-sm font-bold tracking-[.13em] text-rust uppercase">{stops[active].region}</p>
+            <h1 className="mt-1.5 font-display text-[clamp(2.35rem,5vw,4.6rem)] leading-[.97] font-black tracking-[-.06em]">{stops[active].name}</h1>
+            <p className="mx-auto mt-2.5 max-w-[38ch] text-sm leading-snug">{stops[active].intro}</p>
+          </div>
+          <div className="flex items-center gap-2" role="group" aria-label="Journey navigation">
+            <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/50 text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50"><Icon name="left" /></button>
+            <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden bg-[#615ca5] [border-radius:50%_50%_0_0/100%_100%_0_0]">
-          <Art key={active} name={`field-${stops[active].id}`} alt={landscapes[active]} eager className="absolute -inset-[4%] h-[108%] w-[108%] origin-bottom rotate-[var(--scene-angle,0deg)] object-cover [opacity:var(--scene-ink,1)]" />
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden bg-[#dfc8ad] [border-radius:50%_50%_0_0/100%_100%_0_0]" aria-hidden="true">
           <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
-            <path d="M5 400a395 395 0 0 1 790 0" fill="none" stroke="#3d315f" strokeWidth="15" />
-            <circle cx="400" cy="400" r="392" fill="none" stroke="#ffda76" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
+            <path d="M12 400a388 388 0 0 1 776 0" fill="none" stroke="#50456b" strokeWidth="22" />
+            <path d="M23 400a377 377 0 0 1 754 0" fill="none" stroke="#795f6c" strokeWidth="1.2" />
+            <circle cx="400" cy="400" r="388" fill="none" stroke="#ffe093" strokeWidth="2" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <Art name="field-rickshaw" alt="A yellow and periwinkle auto rickshaw driving in front of the landscape" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)-clamp(8px,1.6vw,19px))] left-1/2 z-[2] aspect-[1105/885] w-[clamp(110px,38vw,170px)] -translate-x-1/2 -rotate-[5deg] object-contain md:w-[clamp(135px,calc(var(--disc)*.19),235px)]" />
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[2] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2">
+          {stops.map((stop, i) => <div key={stop.id} ref={(node) => { rim.current[i] = node }} style={rimPosition(i, 0)} className="absolute aspect-square w-[20%] -translate-x-1/2 -translate-y-full md:w-[19%]">
+            <Art name={`rim-${stop.id}`} alt={`${rimNames[i]}, ${stop.name}`} eager className="size-full object-contain object-bottom" />
+          </div>)}
+        </div>
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw on the road" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.94)] left-[52%] z-[3] aspect-[1.36] w-[calc(var(--disc)*.18)] -translate-x-1/2 object-contain object-bottom" />
       </div>
     </section>
   )
