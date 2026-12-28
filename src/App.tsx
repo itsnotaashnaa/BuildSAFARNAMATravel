@@ -162,7 +162,7 @@ function Journey() {
 
   return (
     <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-label="Explore India">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(65vw,49svh)] [--disc:min(88vw,460px)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(72vw,83svh,780px)] motion-reduce:relative">
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--disc:105.485%] [--arc-height:min(65vw,49svh)] md:[--arc-height:min(52.75vw,61svh,max(5rem,calc(100svh_-_15.5rem)))] motion-reduce:relative">
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
         <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center gap-3 px-5 pt-[clamp(5.1rem,15svh,9rem)] text-center">
@@ -187,8 +187,8 @@ function Journey() {
             <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <div className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.38)] left-1/2 z-[2] h-[calc(var(--disc)*.016)] w-[calc(var(--disc)*.21)] -translate-x-1/2 rounded-[50%] bg-ink/40 blur-[2px]" aria-hidden="true" />
-        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
+        <div className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.38)] left-1/2 z-[2] h-[calc(var(--arc-height)*.032)] w-[min(calc(var(--disc)*.21),34svh)] -translate-x-1/2 rounded-[50%] bg-ink/40 blur-[2px]" aria-hidden="true" />
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[min(calc(var(--disc)*.26),42svh)] -translate-x-1/2 object-contain object-bottom" />
       </div>
     </section>
   )
