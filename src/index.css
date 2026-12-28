@@ -1,14 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,700..900,70,1;1,9..144,700..900,70,1&family=Space+Grotesk:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,70,1&family=Space+Grotesk:wght@400..700&display=swap');
 @import 'tailwindcss';
 
 @theme {
   --font-sans: 'Space Grotesk', system-ui, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;
-  --color-cream: #fff1d8;
-  --color-ink: #2d1d32;
-  --color-sun: #ffdb60;
-  --color-rust: #8a3d30;
-  --color-clay: #ad5437;
+  --color-cream: #fbf2e9;
+  --color-ink: #2d223c;
+  --color-sun: #ffdc67;
+  --color-rust: #494482;
+  --color-clay: #6863ad;
 }
 
 @layer base {

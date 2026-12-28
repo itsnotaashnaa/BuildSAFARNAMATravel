@@ -12,6 +12,14 @@ const stops = [
 
 const nav = [['Explore India', '#explore'], ['Destinations', '#destinations'], ['Plan Your Trip', '#plan'], ['About', '#about']]
 const art = (name: string) => `/art/${name}.webp`
+const landscapes = [
+  'The Gateway of India, Sahyadri hills, Mumbai’s coastal railway and a giant squirrel among the leaves',
+  'The Meenakshi Temple, a peacock, banana leaves, jasmine and the waves off Marina Beach',
+  'India Gate, the Red Fort, bright bougainvillea and a peafowl in Delhi',
+  'Hawa Mahal, a stepwell, a camel and a desert fox among the dunes and khejri trees',
+  'A Kerala houseboat, coconut palms, pink water lilies and a kingfisher beside the backwaters',
+  'Howrah Bridge and a yellow Kolkata taxi, with a Bengal tiger among mangroves',
+]
 const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
@@ -32,7 +40,7 @@ function Icon({ name, className = 'size-5' }: { name: string; className?: string
 
 function Art({ name, alt, className, eager }: { name: string; alt: string; className: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false)
-  return failed ? <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`${className} grid place-items-center bg-[radial-gradient(circle_at_65%_35%,#f4ac7d,#5350a6_60%,#292044)] text-cream`}><Icon name="spark" className="size-12" /></div> :
+  return failed ? <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`${className} grid place-items-center bg-[#5b58a4] text-cream`}><Icon name="spark" className="size-12" /></div> :
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
@@ -65,15 +73,20 @@ function JourneyNav() {
 function Journey() {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const meter = useRef<HTMLSpanElement>(null)
   const current = useRef(0)
   const [active, setActive] = useState(0)
-  const [failed, setFailed] = useState<string[]>([])
+  const stopCount = stops.length - 1
+
+  useEffect(() => {
+    stops.slice(1).forEach((stop) => {
+      const image = new Image()
+      image.src = art(`field-${stop.id}`)
+    })
+  }, [])
 
   useEffect(() => {
     const el = section.current!
     const stage = frame.current!
-    const bar = meter.current!
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     let target = 0
     let position = 0
@@ -85,9 +98,13 @@ function Journey() {
       previous = now
       const settled = Math.abs(target - position) < .00015
       position = reduce.matches || settled ? target : position + (target - position) * (1 - Math.exp(-dt / 92))
-      const step = Math.round(position * 5)
-      stage.style.setProperty('--journey-angle', `${-position * (stops.length - 1) * turn}deg`)
-      bar.style.transform = `scaleX(${position})`
+      const chapter = position * stopCount
+      const step = Math.round(chapter)
+      const offset = chapter - step
+      const visibility = Math.min(1, (0.5 - Math.abs(offset)) * 15)
+      stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
+      stage.style.setProperty('--scene-angle', reduce.matches ? '0deg' : `${-offset * 6}deg`)
+      stage.style.setProperty('--scene-ink', reduce.matches ? '1' : String(visibility))
       if (current.current !== step) {
         current.current = step
         setActive(step)
@@ -96,7 +113,7 @@ function Journey() {
       else previous = 0
     }
     const update = () => {
-      target = reduce.matches ? current.current / 5 : Math.max(0, Math.min(1, -el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - stage.offsetHeight)))
+      target = reduce.matches ? current.current / stopCount : Math.max(0, Math.min(1, -el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - stage.offsetHeight)))
       if (!id) id = requestAnimationFrame(paint)
     }
     update()
@@ -109,69 +126,54 @@ function Journey() {
       window.removeEventListener('resize', update)
       reduce.removeEventListener('change', update)
     }
-  }, [])
+  }, [stopCount])
 
   function go(i: number) {
     const el = section.current!
     const stage = frame.current!
-    const index = Math.max(0, Math.min(5, i))
+    const index = Math.max(0, Math.min(stopCount, i))
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       current.current = index
       setActive(index)
       stage.style.setProperty('--journey-angle', `${-index * turn}deg`)
-      meter.current!.style.transform = `scaleX(${index / 5})`
+      stage.style.setProperty('--scene-angle', '0deg')
+      stage.style.setProperty('--scene-ink', '1')
       return
     }
-    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + (el.offsetHeight - stage.offsetHeight) * index / 5, behavior: 'smooth' })
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + (el.offsetHeight - stage.offsetHeight) * index / stopCount, behavior: 'smooth' })
   }
 
   return (
     <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-labelledby="journey-title">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-[#f6dfc2] text-ink [--crest:calc(52svh-var(--disc)*.18)] [--disc:min(72vw,51svh,420px)] md:[--crest:calc(51svh-var(--disc)*.20)] md:[--disc:min(52vw,65svh,680px)] motion-reduce:relative">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_48%_30%,#fff3d9_0%,#f6dfc2_57%,#e7ae8e_100%)]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 opacity-35 mix-blend-multiply [background-image:url(/art/grain.svg)]" />
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(65vw,43svh)] [--disc:min(115vw,86svh)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(88vw,132svh,1280px)] motion-reduce:relative">
+        <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
-        <div className="absolute top-[5.35rem] left-5 z-10 md:top-[clamp(5.7rem,15svh,11rem)] md:left-[max(2.5rem,5vw)]">
-          <p className="mb-1.5 flex items-center gap-2 text-sm font-bold tracking-[.11em] text-rust uppercase"><Icon name="spark" className="size-3.5" /> The Indian road journal</p>
-          <h1 id="journey-title" className="font-display text-[clamp(1.9rem,3.4vw,3.75rem)] leading-[.96] font-extrabold tracking-[-.055em]">A journey <i className="text-rust md:block">through India.</i></h1>
-        </div>
-        <p className="absolute top-[clamp(5.8rem,16svh,11.5rem)] right-[max(2.5rem,5vw)] z-10 hidden items-center gap-3 text-sm font-bold text-rust md:flex"><span className="grid size-8 place-items-center rounded-full border border-rust/45"><Icon name="down" className="size-4" /></span> Scroll to drive</p>
-        <div className="pointer-events-none absolute top-[var(--crest)] left-1/2 z-[1] w-[var(--disc)] -translate-x-1/2" aria-hidden="true">
-          <svg viewBox="0 0 800 400" className="block w-full drop-shadow-[0_9px_12px_#723c2929]">
-            <path d="M2 399a398 398 0 0 1 796 0Z" fill="#e9b290" stroke="#9c5339" strokeWidth="2" />
-            <path d="M15 400a385 385 0 0 1 770 0" fill="none" stroke="#9a4d38" strokeWidth="21" />
-            <path d="M28 400a372 372 0 0 1 744 0" fill="none" stroke="#b36d50" strokeWidth="1.5" />
-            <g style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }}>
-              <circle cx="400" cy="400" r="385" fill="none" stroke="#f4c79c" strokeWidth="2" strokeDasharray="12 14" />
-            </g>
-          </svg>
-        </div>
-        <Art name="terracotta-rickshaw" alt="An Indian auto rickshaw driving behind the landmarks" eager className="pointer-events-none absolute top-[calc(var(--crest)+var(--disc)*.04)] left-[calc(50%-var(--disc)*.025)] z-[2] aspect-[680/622] w-[calc(var(--disc)*.255)] origin-bottom -translate-x-1/2 -translate-y-full -rotate-[8deg] object-contain drop-shadow-[0_3px_2px_#47231980]" />
-        <div className="pointer-events-none absolute top-[var(--crest)] left-1/2 z-[3] aspect-square w-[var(--disc)] -translate-x-1/2 [clip-path:inset(-60%_-60%_50%_-60%)]" aria-hidden="true">
-          <svg viewBox="0 0 800 800" className="block size-full overflow-visible will-change-transform motion-reduce:will-change-auto" style={{ transform: 'rotate(var(--journey-angle, 0deg))' }}>
-            {stops.map((stop, i) => <g key={stop.id} transform={`rotate(${i * turn + 15} 400 400)`}>
-              {failed.includes(stop.id) ? <path d="M332 18v-88h25v-31h25v-30h36v30h25v31h25v88h-48v-57h-40v57Z" fill="#b66e45" stroke="#874530" strokeWidth="3" /> :
-                <image href={art(`landmark-${stop.id}`)} x={i === 1 ? 316 : 295} y="-180" width={i === 1 ? 168 : 210} height="199" preserveAspectRatio="xMidYMax meet" onError={() => setFailed((old) => old.includes(stop.id) ? old : [...old, stop.id])} />}
-            </g>)}
-          </svg>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 md:px-10 md:pb-6">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-[18px] border border-[#a95740]/35 bg-cream p-3 shadow-[0_8px_25px_#4c211f18] md:gap-5 md:px-5 md:py-3.5">
-            <div className="md:min-w-[270px]" aria-live="polite" aria-atomic="true">
-              <p className="text-sm font-bold tracking-[.11em] text-rust uppercase">Stop {number(active)} / 06</p>
-              <h2 className="font-display text-[clamp(1.5rem,2.75vw,2.7rem)] leading-[1.02] font-black tracking-[-.055em]">{stops[active].name}</h2>
-              <p className="mt-1 hidden text-sm leading-snug min-[365px]:block">{stops[active].intro}</p>
+        <div className="relative z-10 mx-auto flex max-w-[1480px] flex-col gap-5 px-5 pt-[5.1rem] md:flex-row md:items-start md:justify-between md:px-10 md:pt-[clamp(5.75rem,13svh,8.25rem)]">
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-sm font-bold tracking-[.13em] text-rust uppercase"><Icon name="spark" className="size-4" /> The Indian road journal</p>
+            <h1 id="journey-title" className="font-display text-[clamp(2.25rem,4.1vw,4.4rem)] leading-[.94] font-extrabold tracking-[-.065em]">A journey <span className="text-rust lg:block">through India.</span></h1>
+            <p className="mt-3 flex items-center gap-2 text-sm font-bold text-rust md:mt-4"><Icon name="down" className="size-4" /> Scroll to drive</p>
+          </div>
+          <div className="flex max-w-md flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-rust/25 pt-3 md:w-[clamp(12rem,21vw,19rem)] md:flex-col md:items-start md:justify-start md:gap-y-3">
+            <div aria-live="polite" aria-atomic="true">
+              <p className="text-sm font-bold tracking-[.11em] text-rust uppercase">{stops[active].region}</p>
+              <h2 className="mt-1 font-display text-[clamp(1.55rem,2.7vw,2.8rem)] leading-none font-black tracking-[-.055em]">{stops[active].name}</h2>
+              <p className="mt-2 hidden max-w-[24ch] text-sm leading-snug md:block">{stops[active].intro}</p>
             </div>
-            <div className="hidden shrink-0 items-center lg:flex" role="group" aria-label="Journey stops">
-              {stops.map((stop, i) => <button key={stop.id} type="button" onClick={() => go(i)} aria-label={`Go to ${stop.name}`} aria-current={i === active ? 'step' : undefined} className="group grid size-11 place-items-center rounded-full"><span className={`grid size-8 place-items-center rounded-full text-sm font-bold transition-colors ${i === active ? 'bg-rust text-cream' : 'text-rust group-hover:bg-[#f3ccac]'}`}>{number(i)}</span></button>)}
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
-              <button type="button" aria-label="Previous stop" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/45 text-rust transition-colors hover:bg-[#f3ccac] disabled:opacity-50"><Icon name="left" /></button>
-              <button type="button" aria-label="Next stop" disabled={active === stops.length - 1} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-[#682f25] disabled:opacity-50"><Icon name="right" /></button>
+            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Journey navigation">
+              <button type="button" aria-label="Previous destination" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/50 text-rust transition-colors hover:bg-[#deddf5] disabled:opacity-50"><Icon name="left" /></button>
+              <button type="button" aria-label="Next destination" disabled={active === stopCount} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-ink disabled:opacity-50"><Icon name="right" /></button>
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#6e372b]"><span ref={meter} className="absolute inset-0 origin-left scale-x-0 bg-[#ffd49d]" /></div>
         </div>
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden bg-[#615ca5] [border-radius:50%_50%_0_0/100%_100%_0_0]">
+          <Art key={active} name={`field-${stops[active].id}`} alt={landscapes[active]} eager className="absolute -inset-[4%] h-[108%] w-[108%] origin-bottom rotate-[var(--scene-angle,0deg)] object-cover [opacity:var(--scene-ink,1)]" />
+          <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
+            <path d="M5 400a395 395 0 0 1 790 0" fill="none" stroke="#3d315f" strokeWidth="15" />
+            <circle cx="400" cy="400" r="392" fill="none" stroke="#ffda76" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
+          </svg>
+        </div>
+        <Art name="field-rickshaw" alt="A yellow and periwinkle auto rickshaw driving in front of the landscape" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)-clamp(8px,1.6vw,19px))] left-1/2 z-[2] aspect-[1105/885] w-[clamp(110px,38vw,170px)] -translate-x-1/2 -rotate-[5deg] object-contain md:w-[clamp(135px,calc(var(--disc)*.19),235px)]" />
       </div>
     </section>
   )
@@ -227,13 +229,13 @@ export default function App() {
           <div className="relative mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
             <p className={`${label} mb-3 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 02 / The field guide</p>
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4 md:mb-12">
-              <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] leading-[.91] font-black tracking-[-.067em]">Take a <i>detour.</i></h2>
+              <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] leading-[.91] font-black tracking-[-.067em]">Take a <span className="text-rust">detour.</span></h2>
               <p className="max-w-68 text-base leading-relaxed">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {stops.map((stop, i) => <article key={stop.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-ink/25 bg-[#fff2e0]">
                 <div className="relative overflow-hidden">
-                  <Art name={stop.id} alt={`${stop.name} illustrated travel collage`} className="aspect-[1.65] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <Art name={`field-${stop.id}`} alt={landscapes[i]} className="aspect-[1.65] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <span className="absolute top-3 left-3 rounded-full bg-cream px-3 py-1.5 text-xs font-bold tracking-widest">STOP {number(i)}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
@@ -252,7 +254,7 @@ export default function App() {
           <div className="mx-auto grid max-w-7xl gap-8 px-6 py-16 md:grid-cols-[1fr_1.12fr] md:items-center md:px-12 md:py-24">
             <div>
               <p className={`${label} mb-4 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 03 / Make it yours</p>
-              <h2 className="font-display text-[clamp(3.2rem,6vw,6rem)] leading-[.9] font-black tracking-[-.065em]">So, where <i className="block">to next?</i></h2>
+              <h2 className="font-display text-[clamp(3.2rem,6vw,6rem)] leading-[.9] font-black tracking-[-.065em]">So, where <span className="block text-rust">to next?</span></h2>
               <p className="mt-5 max-w-sm leading-relaxed">Tell us where you’re headed and we’ll sketch out a little adventure. No bookings, just good ideas for the road.</p>
             </div>
             <form onSubmit={plan} className="grid gap-4 rounded-3xl border border-[#977bb2] bg-[#efe2fa] p-5 shadow-[6px_6px_0_#9b7eb8] sm:grid-cols-2 md:p-7">
@@ -273,11 +275,11 @@ export default function App() {
             <div><h2 className={`${label} mb-2 text-sun`}>Explore destinations</h2><div className="flex flex-wrap gap-x-4">{stops.map((stop, i) => <button className="min-h-11 text-sm hover:text-sun" key={stop.id} onClick={() => setDetails(i)} aria-haspopup="dialog">{stop.name}</button>)}</div></div>
             <div><h2 className={`${label} mb-2 text-sun`}>Contact</h2><a href="mailto:hello@safarnama.travel" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">hello@safarnama.travel <Icon name="diagonal" className="size-4" /></a></div>
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><p className="font-display text-xl font-bold italic">The best stories happen along the way.</p><a href="#top" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">Back to top <Icon name="diagonal" className="size-4" /></a></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><p className="font-display text-xl font-bold">The best stories happen along the way.</p><a href="#top" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">Back to top <Icon name="diagonal" className="size-4" /></a></div>
         </div>
       </footer>
       {selected && <Modal onClose={() => setDetails(null)}>
-        <Art name={selected.id} alt={`${selected.name} illustrated travel collage`} className="aspect-[2] w-full object-cover" />
+        <Art name={`field-${selected.id}`} alt={landscapes[details!]} className="aspect-[2] w-full object-cover" />
         <div className="p-6 md:p-8">
           <p className={`${label} text-[#594294]`}>{selected.region}</p>
           <h2 id="dialog-title" className="mt-1 font-display text-4xl font-black tracking-[-.055em]">{selected.name}</h2>
@@ -288,7 +290,7 @@ export default function App() {
         </div>
       </Modal>}
       {trip && tripStop && <Modal onClose={() => setTrip(null)}>
-        <Art name={tripStop.id} alt="" className="aspect-[2.4] w-full object-cover" />
+        <Art name={`field-${tripStop.id}`} alt="" className="aspect-[2.4] w-full object-cover" />
         <div className="p-6 md:p-8">
           <p className={`${label} text-[#594294]`}>Your trip sketch</p>
           <h2 id="dialog-title" className="mt-1 font-display text-4xl font-black tracking-[-.05em]">Off to {tripStop.name}!</h2>
