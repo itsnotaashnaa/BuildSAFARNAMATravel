@@ -65,8 +65,8 @@ function Panorama({ name, initial, register }: { name: string; initial: boolean;
   </g>
 }
 
-function Wordmark({ warm = false }: { warm?: boolean }) {
-  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] tracking-[-.025em]"><Icon name="spark" className={`size-5 ${warm ? 'text-clay' : 'text-sun'}`} /> SAFARNAMA</a>
+function Wordmark() {
+  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] tracking-[-.025em]">SAFARNAMA</a>
 }
 
 function JourneyNav() {
@@ -77,7 +77,7 @@ function JourneyNav() {
       if (event.key === 'Escape' && menu) { setMenu(false); trigger.current?.focus() }
     }}>
       <div className="relative mx-auto flex max-w-[1480px] items-center justify-between gap-4 border-b border-rust/25 py-2 md:py-3">
-        <Wordmark warm />
+        <Wordmark />
         <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex lg:gap-9">
           <a href="#about" className="inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-rust">About</a>
         </nav>
@@ -251,7 +251,6 @@ export default function App() {
         <section id="destinations" className="relative bg-cream text-ink">
           <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:url(/art/grain.svg)]" />
           <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:px-12 md:py-24">
-            <p className={`${label} mb-3 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 02 / The field guide</p>
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4 md:mb-12">
               <h2 className="font-display text-[clamp(2.65rem,7vw,6.5rem)] leading-[.91] tracking-[-.035em]">Take a <span className="text-rust">detour.</span></h2>
               <p className="max-w-68 text-base leading-relaxed">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
@@ -276,7 +275,6 @@ export default function App() {
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-25 [background-image:url(/art/grain.svg)]" />
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] md:items-center md:px-12 md:py-24">
             <div>
-              <p className={`${label} mb-4 flex items-center gap-2 text-[#594294]`}><Icon name="spark" className="size-4" /> 03 / Make it yours</p>
               <h2 className="font-display text-[clamp(2.8rem,6vw,6rem)] leading-[.9] tracking-[-.035em]">So, where <span className="block text-rust">to next?</span></h2>
               <p className="mt-5 max-w-sm leading-relaxed">Tell us where you’re headed and we’ll sketch out a little adventure. No bookings, just good ideas for the road.</p>
             </div>
