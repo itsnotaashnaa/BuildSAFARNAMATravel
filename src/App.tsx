@@ -15,8 +15,7 @@ const art = (name: string) => `/art/${name}.webp`
 const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
-const turn = 30
-const scenery = Array.from({ length: 12 }, (_, index) => stops[index % stops.length])
+const turn = 360 / stops.length
 
 function Icon({ name, className = 'size-5' }: { name: string; className?: string }) {
   return (
@@ -66,7 +65,6 @@ function JourneyNav() {
 function Journey() {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const wheel = useRef<HTMLDivElement>(null)
   const meter = useRef<HTMLSpanElement>(null)
   const current = useRef(0)
   const [active, setActive] = useState(0)
@@ -75,7 +73,6 @@ function Journey() {
   useEffect(() => {
     const el = section.current!
     const stage = frame.current!
-    const rotor = wheel.current!
     const bar = meter.current!
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     let target = 0
@@ -89,7 +86,7 @@ function Journey() {
       const settled = Math.abs(target - position) < .00015
       position = reduce.matches || settled ? target : position + (target - position) * (1 - Math.exp(-dt / 92))
       const step = Math.round(position * 5)
-      rotor.style.transform = `translateX(-50%) rotate(${-position * (stops.length - 1) * turn}deg)`
+      stage.style.setProperty('--journey-angle', `${-position * (stops.length - 1) * turn}deg`)
       bar.style.transform = `scaleX(${position})`
       if (current.current !== step) {
         current.current = step
@@ -121,7 +118,7 @@ function Journey() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       current.current = index
       setActive(index)
-      wheel.current!.style.transform = `translateX(-50%) rotate(${-index * turn}deg)`
+      stage.style.setProperty('--journey-angle', `${-index * turn}deg`)
       meter.current!.style.transform = `scaleX(${index / 5})`
       return
     }
@@ -130,8 +127,8 @@ function Journey() {
 
   return (
     <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-labelledby="journey-title">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-[#f6dfc2] text-ink [--crest:clamp(225px,37svh,340px)] [--disc:max(900px,126vw)] md:[--crest:clamp(170px,38svh,365px)] md:[--disc:max(1000px,125vw)] motion-reduce:relative">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_49%_19%,#fff3d9_0%,#f6dfc2_42%,#d99170_100%)]" />
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-[#f6dfc2] text-ink [--crest:calc(52svh-var(--disc)*.18)] [--disc:min(72vw,51svh,420px)] md:[--crest:calc(51svh-var(--disc)*.20)] md:[--disc:min(52vw,65svh,680px)] motion-reduce:relative">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_48%_30%,#fff3d9_0%,#f6dfc2_57%,#e7ae8e_100%)]" />
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-35 mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
         <div className="absolute top-[5.35rem] left-5 z-10 md:top-[clamp(5.7rem,15svh,11rem)] md:left-[max(2.5rem,5vw)]">
@@ -139,37 +136,27 @@ function Journey() {
           <h1 id="journey-title" className="font-display text-[clamp(1.9rem,3.4vw,3.75rem)] leading-[.96] font-extrabold tracking-[-.055em]">A journey <i className="text-rust md:block">through India.</i></h1>
         </div>
         <p className="absolute top-[clamp(5.8rem,16svh,11.5rem)] right-[max(2.5rem,5vw)] z-10 hidden items-center gap-3 text-sm font-bold text-rust md:flex"><span className="grid size-8 place-items-center rounded-full border border-rust/45"><Icon name="down" className="size-4" /></span> Scroll to drive</p>
-        <div className="pointer-events-none absolute top-[var(--crest)] left-1/2 w-[var(--disc)] will-change-transform motion-reduce:will-change-auto" ref={wheel} style={{ transform: 'translateX(-50%)' }} aria-hidden="true">
-          <svg viewBox="0 0 1800 1800" className="block w-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="travel-disc"><circle cx="900" cy="900" r="855" /></clipPath>
-              <linearGradient id="travel-blend"><stop stopColor="white" stopOpacity="0" /><stop offset=".22" stopColor="white" /><stop offset=".78" stopColor="white" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient>
-              <linearGradient id="travel-depth" x2="0%" y2="100%"><stop offset=".72" stopColor="white" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient>
-              <mask id="travel-taper" style={{ maskType: 'alpha' }}><rect x="520" width="760" height="755" fill="url(#travel-depth)" /></mask>
-              <mask id="travel-seam" style={{ maskType: 'alpha' }}><rect x="520" width="760" height="755" fill="url(#travel-blend)" mask="url(#travel-taper)" /></mask>
-              <radialGradient id="travel-earth"><stop offset=".25" stopColor="#722d29" /><stop offset="1" stopColor="#d68b5f" /></radialGradient>
-              <radialGradient id="travel-road"><stop offset=".942" stopColor="#a65338" /><stop offset=".977" stopColor="#79392c" /><stop offset="1" stopColor="#b96845" /></radialGradient>
-            </defs>
-            <circle cx="900" cy="900" r="899" fill="url(#travel-road)" />
-            <g clipPath="url(#travel-disc)">
-              <circle cx="900" cy="900" r="855" fill="url(#travel-earth)" />
-              {scenery.map((stop, i) => <g key={`${stop.id}-${i}`} transform={`rotate(${i * turn} 900 900)`} mask="url(#travel-seam)">
-                {failed.includes(stop.id) ? <path d="M520 755V365L670 180 785 290 950 160 1280 390V755Z" fill="#9b523d" /> : <image href={art(stop.id)} x="520" y="37" width="760" height="718" preserveAspectRatio="xMidYMid slice" onError={() => setFailed((old) => old.includes(stop.id) ? old : [...old, stop.id])} />}
-              </g>)}
-              <circle cx="900" cy="900" r="855" fill="#b44e32" opacity=".13" style={{ mixBlendMode: 'multiply' }} />
+        <div className="pointer-events-none absolute top-[var(--crest)] left-1/2 z-[1] w-[var(--disc)] -translate-x-1/2" aria-hidden="true">
+          <svg viewBox="0 0 800 400" className="block w-full drop-shadow-[0_9px_12px_#723c2929]">
+            <path d="M2 399a398 398 0 0 1 796 0Z" fill="#e9b290" stroke="#9c5339" strokeWidth="2" />
+            <path d="M15 400a385 385 0 0 1 770 0" fill="none" stroke="#9a4d38" strokeWidth="21" />
+            <path d="M28 400a372 372 0 0 1 744 0" fill="none" stroke="#b36d50" strokeWidth="1.5" />
+            <g style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }}>
+              <circle cx="400" cy="400" r="385" fill="none" stroke="#f4c79c" strokeWidth="2" strokeDasharray="12 14" />
             </g>
-            <circle cx="900" cy="900" r="896" fill="none" stroke="#74382a" strokeWidth="4" />
-            <circle cx="900" cy="900" r="888" fill="none" stroke="#f9cc92" strokeWidth="2" />
-            <circle cx="900" cy="900" r="875" fill="none" stroke="#ffd7a0" strokeOpacity=".9" strokeWidth="2.2" strokeDasharray="18 19" />
-            <circle cx="900" cy="900" r="855" fill="none" stroke="#f3b979" strokeWidth="3" />
           </svg>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-[var(--crest)] bottom-0 opacity-30 mix-blend-multiply [background-image:url(/art/grain.svg)]" />
-        <div className="pointer-events-none absolute top-[calc(var(--crest)+var(--disc)*.015)] left-1/2 z-[1] h-2 w-[clamp(6rem,15vw,15rem)] -translate-x-1/2 rounded-[50%] bg-[#4e2118]/75 blur-[3px]" />
-        <Art name="terracotta-rickshaw" alt="An Indian auto rickshaw on the curved road" eager className="pointer-events-none absolute top-[calc(var(--crest)+var(--disc)*.025)] left-1/2 z-[2] aspect-[680/622] w-[clamp(130px,44vw,210px)] max-w-[calc((var(--crest)-125px)*1.08)] origin-bottom -translate-x-1/2 -translate-y-full -rotate-[8deg] object-contain drop-shadow-[0_2px_1px_#47231980] md:w-[clamp(200px,24vw,370px)] md:max-w-[calc((var(--crest)-75px)*1.06)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-[#401e1a]/90 via-[#401e1a]/30 to-transparent" />
+        <Art name="terracotta-rickshaw" alt="An Indian auto rickshaw driving behind the landmarks" eager className="pointer-events-none absolute top-[calc(var(--crest)+var(--disc)*.04)] left-[calc(50%-var(--disc)*.025)] z-[2] aspect-[680/622] w-[calc(var(--disc)*.255)] origin-bottom -translate-x-1/2 -translate-y-full -rotate-[8deg] object-contain drop-shadow-[0_3px_2px_#47231980]" />
+        <div className="pointer-events-none absolute top-[var(--crest)] left-1/2 z-[3] aspect-square w-[var(--disc)] -translate-x-1/2 [clip-path:inset(-60%_-60%_50%_-60%)]" aria-hidden="true">
+          <svg viewBox="0 0 800 800" className="block size-full overflow-visible will-change-transform motion-reduce:will-change-auto" style={{ transform: 'rotate(var(--journey-angle, 0deg))' }}>
+            {stops.map((stop, i) => <g key={stop.id} transform={`rotate(${i * turn + 15} 400 400)`}>
+              {failed.includes(stop.id) ? <path d="M332 18v-88h25v-31h25v-30h36v30h25v31h25v88h-48v-57h-40v57Z" fill="#b66e45" stroke="#874530" strokeWidth="3" /> :
+                <image href={art(`landmark-${stop.id}`)} x={i === 1 ? 316 : 295} y="-180" width={i === 1 ? 168 : 210} height="199" preserveAspectRatio="xMidYMax meet" onError={() => setFailed((old) => old.includes(stop.id) ? old : [...old, stop.id])} />}
+            </g>)}
+          </svg>
+        </div>
         <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 md:px-10 md:pb-6">
-          <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-2 rounded-[18px] border border-[#a95740]/35 bg-cream p-3 shadow-[0_8px_25px_#4c211f30] md:gap-5 md:px-5 md:py-3.5">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-[18px] border border-[#a95740]/35 bg-cream p-3 shadow-[0_8px_25px_#4c211f18] md:gap-5 md:px-5 md:py-3.5">
             <div className="md:min-w-[270px]" aria-live="polite" aria-atomic="true">
               <p className="text-sm font-bold tracking-[.11em] text-rust uppercase">Stop {number(active)} / 06</p>
               <h2 className="font-display text-[clamp(1.5rem,2.75vw,2.7rem)] leading-[1.02] font-black tracking-[-.055em]">{stops[active].name}</h2>
