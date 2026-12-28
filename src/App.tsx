@@ -15,6 +15,8 @@ const art = (name: string) => `/art/${name}.webp`
 const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
+const turn = 30
+const scenery = Array.from({ length: 12 }, (_, index) => stops[index % stops.length])
 
 function Icon({ name, className = 'size-5' }: { name: string; className?: string }) {
   return (
@@ -35,8 +37,30 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
-function Wordmark() {
-  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] font-black tracking-[-.055em]"><Icon name="spark" className="size-5 text-sun" /> SAFARNAMA</a>
+function Wordmark({ warm = false }: { warm?: boolean }) {
+  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] font-black tracking-[-.055em]"><Icon name="spark" className={`size-5 ${warm ? 'text-clay' : 'text-sun'}`} /> SAFARNAMA</a>
+}
+
+function JourneyNav() {
+  const [menu, setMenu] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  return (
+    <header className="absolute inset-x-0 top-0 z-30 px-5 md:px-10" onKeyDown={(event) => {
+      if (event.key === 'Escape' && menu) { setMenu(false); trigger.current?.focus() }
+    }}>
+      <div className="relative mx-auto flex max-w-[1480px] items-center justify-between gap-4 border-b border-rust/25 py-2 md:py-3">
+        <Wordmark warm />
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex lg:gap-9">
+          {nav.filter(([, href]) => href !== '#plan').map(([text, href]) => <a key={href} href={href} className="inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-rust">{text}</a>)}
+        </nav>
+        <a href="#plan" className="hidden min-h-11 items-center gap-2 rounded-full border border-rust/50 px-4 text-sm font-bold text-rust transition-colors hover:bg-rust hover:text-cream md:inline-flex">Plan Your Trip <Icon name="diagonal" className="size-4" /></a>
+        <button ref={trigger} type="button" aria-expanded={menu} aria-controls="mobile-navigation" onClick={() => setMenu(!menu)} className="min-h-11 rounded-full border border-rust/50 px-4 text-sm font-bold text-rust md:hidden">{menu ? 'Close' : 'Menu'}</button>
+        <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menu} className="absolute inset-x-0 top-full rounded-b-xl border border-rust/30 bg-cream p-2 shadow-lg md:hidden">
+          {nav.map(([text, href]) => <a key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-semibold hover:bg-[#efc6aa]">{text}<Icon name="diagonal" className="size-4" /></a>)}
+        </nav>
+      </div>
+    </header>
+  )
 }
 
 function Journey() {
@@ -65,7 +89,7 @@ function Journey() {
       const settled = Math.abs(target - position) < .00015
       position = reduce.matches || settled ? target : position + (target - position) * (1 - Math.exp(-dt / 92))
       const step = Math.round(position * 5)
-      rotor.style.transform = `translateX(-50%) rotate(${-position * 150}deg)`
+      rotor.style.transform = `translateX(-50%) rotate(${-position * (stops.length - 1) * turn}deg)`
       bar.style.transform = `scaleX(${position})`
       if (current.current !== step) {
         current.current = step
@@ -97,7 +121,7 @@ function Journey() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       current.current = index
       setActive(index)
-      wheel.current!.style.transform = `translateX(-50%) rotate(${-index * 30}deg)`
+      wheel.current!.style.transform = `translateX(-50%) rotate(${-index * turn}deg)`
       meter.current!.style.transform = `scaleX(${index / 5})`
       return
     }
@@ -105,52 +129,61 @@ function Journey() {
   }
 
   return (
-    <section id="explore" ref={section} className="relative h-[480svh] motion-reduce:h-auto" aria-label="Illustrated road trip">
-      <div ref={frame} className="sticky top-0 isolate h-[100svh] min-h-[540px] overflow-hidden bg-peri text-cream motion-reduce:relative motion-reduce:h-[760px]">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_55%,#b5a0ec_0%,#665dc3_48%,#3c3386_96%)]" />
-        <div className="absolute inset-0 -z-10 opacity-30 [background-image:url(/art/grain.svg)]" />
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start justify-between gap-6 px-6 pt-8 md:px-12 md:pt-11">
-          <div>
-            <p className={`${label} mb-2 flex items-center gap-2 text-[#ffe37d]`}><Icon name="spark" className="size-4" /> 01 / The road trip</p>
-            <h2 className="font-display text-[clamp(2.65rem,6vw,6rem)] leading-[.93] font-black tracking-[-.065em]">The long way <i>home.</i></h2>
-          </div>
-          <p className="mt-2 hidden max-w-48 border-t border-cream/45 pt-3 text-sm leading-relaxed md:block">{'Scroll to drive. India unfolds one bend at a time.'}</p>
+    <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-labelledby="journey-title">
+      <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-[#f6dfc2] text-ink [--crest:clamp(225px,37svh,340px)] [--disc:max(900px,126vw)] md:[--crest:clamp(170px,38svh,365px)] md:[--disc:max(1000px,125vw)] motion-reduce:relative">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_49%_19%,#fff3d9_0%,#f6dfc2_42%,#d99170_100%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 opacity-35 mix-blend-multiply [background-image:url(/art/grain.svg)]" />
+        <JourneyNav />
+        <div className="absolute top-[5.35rem] left-5 z-10 md:top-[clamp(5.7rem,15svh,11rem)] md:left-[max(2.5rem,5vw)]">
+          <p className="mb-1.5 flex items-center gap-2 text-sm font-bold tracking-[.11em] text-rust uppercase"><Icon name="spark" className="size-3.5" /> The Indian road journal</p>
+          <h1 id="journey-title" className="font-display text-[clamp(1.9rem,3.4vw,3.75rem)] leading-[.96] font-extrabold tracking-[-.055em]">A journey <i className="text-rust md:block">through India.</i></h1>
         </div>
-        <div className="pointer-events-none absolute top-[30%] left-1/2 w-[max(970px,135vw)] max-w-[2260px] will-change-transform motion-reduce:will-change-auto" ref={wheel} style={{ transform: 'translateX(-50%)' }} aria-hidden="true">
+        <p className="absolute top-[clamp(5.8rem,16svh,11.5rem)] right-[max(2.5rem,5vw)] z-10 hidden items-center gap-3 text-sm font-bold text-rust md:flex"><span className="grid size-8 place-items-center rounded-full border border-rust/45"><Icon name="down" className="size-4" /></span> Scroll to drive</p>
+        <div className="pointer-events-none absolute top-[var(--crest)] left-1/2 w-[var(--disc)] will-change-transform motion-reduce:will-change-auto" ref={wheel} style={{ transform: 'translateX(-50%)' }} aria-hidden="true">
           <svg viewBox="0 0 1800 1800" className="block w-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <clipPath id="travel-wedge"><path d="M900 900 666.9 30.7 A900 900 0 0 1 1133.1 30.7Z" /></clipPath>
-              <linearGradient id="travel-depth" x2="0%" y2="100%"><stop offset=".55" stopColor="#28192a" stopOpacity="0" /><stop offset="1" stopColor="#28192a" stopOpacity=".72" /></linearGradient>
-              <linearGradient id="travel-fade"><stop stopColor="#f7bd8c" /><stop offset="1" stopColor="#b584b5" /></linearGradient>
+              <clipPath id="travel-disc"><circle cx="900" cy="900" r="855" /></clipPath>
+              <linearGradient id="travel-blend"><stop stopColor="white" stopOpacity="0" /><stop offset=".22" stopColor="white" /><stop offset=".78" stopColor="white" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient>
+              <linearGradient id="travel-depth" x2="0%" y2="100%"><stop offset=".72" stopColor="white" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient>
+              <mask id="travel-taper" style={{ maskType: 'alpha' }}><rect x="520" width="760" height="755" fill="url(#travel-depth)" /></mask>
+              <mask id="travel-seam" style={{ maskType: 'alpha' }}><rect x="520" width="760" height="755" fill="url(#travel-blend)" mask="url(#travel-taper)" /></mask>
+              <radialGradient id="travel-earth"><stop offset=".25" stopColor="#722d29" /><stop offset="1" stopColor="#d68b5f" /></radialGradient>
+              <radialGradient id="travel-road"><stop offset=".942" stopColor="#a65338" /><stop offset=".977" stopColor="#79392c" /><stop offset="1" stopColor="#b96845" /></radialGradient>
             </defs>
-            <g>
-              {stops.map((stop, i) => <g key={stop.id} transform={`rotate(${i * 30} 900 900)`} clipPath="url(#travel-wedge)">
-                <rect x="656" y="0" width="488" height="900" fill={stop.color} />
-                {failed.includes(stop.id) ? <path d="M652 395 755 173 813 260 922 116 1148 409Z" fill="#58447e" /> : <image href={art(stop.id)} x="656" y="0" width="488" height="495" preserveAspectRatio="xMidYMid slice" onError={() => setFailed((old) => [...old, stop.id])} />}
-                <rect x="656" y="0" width="488" height="495" fill="url(#travel-depth)" />
-                <path d="M667 31 900 900" stroke="#ffda9d" strokeOpacity=".5" strokeWidth="2" />
+            <circle cx="900" cy="900" r="899" fill="url(#travel-road)" />
+            <g clipPath="url(#travel-disc)">
+              <circle cx="900" cy="900" r="855" fill="url(#travel-earth)" />
+              {scenery.map((stop, i) => <g key={`${stop.id}-${i}`} transform={`rotate(${i * turn} 900 900)`} mask="url(#travel-seam)">
+                {failed.includes(stop.id) ? <path d="M520 755V365L670 180 785 290 950 160 1280 390V755Z" fill="#9b523d" /> : <image href={art(stop.id)} x="520" y="37" width="760" height="718" preserveAspectRatio="xMidYMid slice" onError={() => setFailed((old) => old.includes(stop.id) ? old : [...old, stop.id])} />}
               </g>)}
-              <path d="M400 900 A500 500 0 0 1 1400 900" fill="none" stroke="#44263e" strokeWidth="98" transform="rotate(75 900 900)" />
-              <path d="M400 900 A500 500 0 0 1 1400 900" fill="none" stroke="url(#travel-fade)" strokeOpacity=".72" strokeWidth="2" strokeDasharray="14 24" transform="rotate(75 900 900)" />
-              <path d="M0 900 A900 900 0 0 1 1800 900" fill="none" stroke="#ffd693" strokeWidth="5" transform="rotate(75 900 900)" />
+              <circle cx="900" cy="900" r="855" fill="#b44e32" opacity=".13" style={{ mixBlendMode: 'multiply' }} />
             </g>
+            <circle cx="900" cy="900" r="896" fill="none" stroke="#74382a" strokeWidth="4" />
+            <circle cx="900" cy="900" r="888" fill="none" stroke="#f9cc92" strokeWidth="2" />
+            <circle cx="900" cy="900" r="875" fill="none" stroke="#ffd7a0" strokeOpacity=".9" strokeWidth="2.2" strokeDasharray="18 19" />
+            <circle cx="900" cy="900" r="855" fill="none" stroke="#f3b979" strokeWidth="3" />
           </svg>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[47%] bg-gradient-to-t from-[#211635] via-[#211635]/80 to-transparent" />
-        <Art name="rickshaw" alt="" eager className="pointer-events-none absolute bottom-[10%] left-1/2 z-[1] w-[clamp(172px,29vw,370px)] -translate-x-1/2 object-contain drop-shadow-[0_16px_13px_#251321c9] md:bottom-[11%]" />
-        <div className="absolute inset-x-0 bottom-0 z-[2]">
-          <div className="mx-auto flex max-w-7xl items-end justify-between gap-2 px-5 pb-5 md:px-12 md:pb-8">
-            <div className="max-w-[23rem] rounded-xl bg-[#211635]/85 px-3 py-2 md:px-4">
-              <p className={`${label} text-sun`}>Stop {number(active)} / 06</p>
-              <h3 className="font-display text-[clamp(1.5rem,3.8vw,3.5rem)] leading-none font-black tracking-[-.055em]">{stops[active].name}</h3>
-              <p className="mt-1.5 max-w-60 text-sm leading-snug md:max-w-none">{stops[active].intro}</p>
+        <div className="pointer-events-none absolute inset-x-0 top-[var(--crest)] bottom-0 opacity-30 mix-blend-multiply [background-image:url(/art/grain.svg)]" />
+        <div className="pointer-events-none absolute top-[calc(var(--crest)+var(--disc)*.015)] left-1/2 z-[1] h-2 w-[clamp(6rem,15vw,15rem)] -translate-x-1/2 rounded-[50%] bg-[#4e2118]/75 blur-[3px]" />
+        <Art name="terracotta-rickshaw" alt="An Indian auto rickshaw on the curved road" eager className="pointer-events-none absolute top-[calc(var(--crest)+var(--disc)*.025)] left-1/2 z-[2] aspect-[680/622] w-[clamp(130px,44vw,210px)] max-w-[calc((var(--crest)-125px)*1.08)] origin-bottom -translate-x-1/2 -translate-y-full -rotate-[8deg] object-contain drop-shadow-[0_2px_1px_#47231980] md:w-[clamp(200px,24vw,370px)] md:max-w-[calc((var(--crest)-75px)*1.06)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-[#401e1a]/90 via-[#401e1a]/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 md:px-10 md:pb-6">
+          <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-2 rounded-[18px] border border-[#a95740]/35 bg-cream p-3 shadow-[0_8px_25px_#4c211f30] md:gap-5 md:px-5 md:py-3.5">
+            <div className="md:min-w-[270px]" aria-live="polite" aria-atomic="true">
+              <p className="text-sm font-bold tracking-[.11em] text-rust uppercase">Stop {number(active)} / 06</p>
+              <h2 className="font-display text-[clamp(1.5rem,2.75vw,2.7rem)] leading-[1.02] font-black tracking-[-.055em]">{stops[active].name}</h2>
+              <p className="mt-1 hidden text-sm leading-snug min-[365px]:block">{stops[active].intro}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button type="button" aria-label="Previous stop" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-cream/60 bg-ink hover:bg-cream hover:text-ink disabled:opacity-50"><Icon name="left" /></button>
-              <button type="button" aria-label="Next stop" disabled={active === 5} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-sun text-ink hover:bg-cream disabled:opacity-50"><Icon name="right" /></button>
+            <div className="hidden shrink-0 items-center lg:flex" role="group" aria-label="Journey stops">
+              {stops.map((stop, i) => <button key={stop.id} type="button" onClick={() => go(i)} aria-label={`Go to ${stop.name}`} aria-current={i === active ? 'step' : undefined} className="group grid size-11 place-items-center rounded-full"><span className={`grid size-8 place-items-center rounded-full text-sm font-bold transition-colors ${i === active ? 'bg-rust text-cream' : 'text-rust group-hover:bg-[#f3ccac]'}`}>{number(i)}</span></button>)}
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+              <button type="button" aria-label="Previous stop" disabled={active === 0} onClick={() => go(active - 1)} className="grid size-11 place-items-center rounded-full border border-rust/45 text-rust transition-colors hover:bg-[#f3ccac] disabled:opacity-50"><Icon name="left" /></button>
+              <button type="button" aria-label="Next stop" disabled={active === stops.length - 1} onClick={() => go(active + 1)} className="grid size-11 place-items-center rounded-full bg-rust text-cream transition-colors hover:bg-[#682f25] disabled:opacity-50"><Icon name="right" /></button>
             </div>
           </div>
-          <div className="relative h-1 bg-cream/25"><span ref={meter} className="absolute inset-0 origin-left scale-x-0 bg-sun" /></div>
+          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[#6e372b]"><span ref={meter} className="absolute inset-0 origin-left scale-x-0 bg-[#ffd49d]" /></div>
         </div>
       </div>
     </section>
@@ -186,7 +219,6 @@ export default function App() {
   const [destination, setDestination] = useState('')
   const [start, setStart] = useState('')
   const [trip, setTrip] = useState<{ from: string; to: string; start: string; end: string; people: string } | null>(null)
-  const [menu, setMenu] = useState(false)
   const today = localDate()
   const selected = details === null ? null : stops[details]
   const tripStop = stops.find((stop) => stop.id === trip?.to)
@@ -202,36 +234,6 @@ export default function App() {
   return (
     <>
       <main id="top">
-        <section className="relative isolate flex min-h-[720px] flex-col overflow-hidden bg-[#232139] text-cream md:min-h-[clamp(720px,56.25vw,920px)]" aria-labelledby="hero-title">
-          <Art name="hero" alt="" eager className="absolute inset-0 -z-20 h-full w-full object-cover object-[78%_center] md:object-center" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#212038_0%,#212038e8_18%,#21203872_48%,transparent_73%)] md:bg-[linear-gradient(90deg,#21203842,transparent_66%)]" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#201b3180,transparent_22%,transparent_74%,#23172a61)]" />
-          <header className="relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between gap-5 px-6 py-5 md:px-[5.45%] md:py-5">
-            <Wordmark />
-            <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex lg:gap-9">
-              {nav.map(([text, href], i) => <a key={href} href={href} className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors hover:text-sun ${i === 2 ? 'rounded-full border border-cream/50 px-4' : ''}`}>{text}{i === 2 && <Icon name="diagonal" className="size-3.5" />}</a>)}
-            </nav>
-            <button type="button" aria-expanded={menu} aria-controls="mobile-navigation" onClick={() => setMenu(!menu)} className="min-h-11 rounded-full border border-cream/55 px-4 text-sm font-bold md:hidden">{menu ? 'Close' : 'Menu'}</button>
-            <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menu} className="absolute top-full right-6 left-6 rounded-xl bg-[#28213c] p-3 shadow-xl md:hidden">
-              {nav.map(([text, href]) => <a key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-semibold hover:bg-[#42335a]">{text}<Icon name="diagonal" className="size-4" /></a>)}
-            </nav>
-          </header>
-          <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col items-start justify-center px-6 pt-10 pb-20 md:px-[5.45%] md:pt-4 md:pb-16">
-            <p className={`${label} mb-5 flex items-center gap-2.5 text-sun`}><Icon name="spark" className="size-[18px]" /> An illustrated Indian road trip</p>
-            <h1 id="hero-title" className="font-display text-[clamp(3.65rem,8.45vw,9rem)] leading-[.88] font-black tracking-[-.068em] [text-shadow:0_3px_25px_#221b3233]">
-              <span className="block">India is</span><span className="block">better on</span><em className="block font-extrabold text-sun">the way.</em>
-            </h1>
-            <p className="mt-6 max-w-[24rem] text-base leading-relaxed font-medium md:text-lg">One rickshaw. A thousand stories.<br />Where shall we take you?</p>
-            <a href="#explore" className={`${action} mt-6 bg-sun text-ink hover:bg-cream`}>Explore India <Icon name="diagonal" className="size-4" /></a>
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto flex max-w-[1600px] items-center justify-between px-6 md:bottom-5 md:px-[5.45%]">
-            <a href="#explore" className="pointer-events-auto flex min-h-11 items-center gap-2.5 text-sm font-semibold text-cream hover:text-sun"><span className="grid size-8 place-items-center rounded-full border border-cream/70"><Icon name="down" className="size-4" /></span> Scroll to ride</a>
-            <span className="hidden items-center gap-2 rounded-full bg-[#2c2136]/85 px-3 py-1.5 text-sm font-semibold sm:flex"><Icon name="spark" className="size-4 text-sun" /> From the roads of India</span>
-          </div>
-        </section>
-        <div className="relative flex flex-wrap items-center justify-center gap-x-4 gap-y-1 overflow-hidden bg-sun px-4 py-3 text-center text-ink sm:gap-x-7" aria-label="Six stops on the journey">
-          {stops.map((stop) => <span className="flex items-center gap-3 text-sm font-extrabold uppercase tracking-[.095em] sm:gap-6" key={stop.id}><Icon name="spark" className="size-3" /> {stop.name}</span>)}
-        </div>
         <Journey />
         <section id="destinations" className="relative bg-cream text-ink">
           <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:url(/art/grain.svg)]" />
