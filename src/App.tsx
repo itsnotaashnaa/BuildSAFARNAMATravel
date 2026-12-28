@@ -24,7 +24,15 @@ const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
 const turn = 180
-const segmentOutline = 'M26 502v-2a474 474 0 0 1 948 0v2H731v-2a231 231 0 0 0-462 0v2Z'
+const shoreline = 'M222 502v-2a278 278 0 0 1 556 0v2h-50v-2a228 228 0 0 0-456 0v2Z'
+const skyline = [
+  { angle: -77, width: 155, source: 0 },
+  { angle: -54, width: 157, source: 1 },
+  { angle: -24, width: 231, source: 'rim' },
+  { angle: 10, width: 203, source: 'district' },
+  { angle: 38, width: 179, source: 2 },
+  { angle: 66, width: 166, source: 3 },
+] as const
 const panoramaDescriptions = [
   'Mumbai’s Gateway of India, a local train and a Malabar giant squirrel in a coastal Maharashtra collage.',
   'Tamil Nadu’s Meenakshi Temple and Mamallapuram Shore Temple, with a peacock among banana leaves.',
@@ -53,14 +61,32 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
-function Panorama({ name, initial, register }: { name: string; initial: boolean; register: (node: SVGGElement | null) => void }) {
-  const [failed, setFailed] = useState(false)
-  return <g ref={register} visibility={initial ? 'visible' : 'hidden'}>
-    {failed
-      ? <g><path d={segmentOutline} fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
-      : <image href={art(name)} width="1000" height="502" preserveAspectRatio="xMidYMid slice" clipPath="url(#panorama-sector)" onError={() => setFailed(true)} />}
-    <path d={segmentOutline} fill="none" stroke="#50456b" strokeWidth="7" />
-    <path d={segmentOutline} fill="none" stroke="#f4ddad" strokeWidth="2" />
+function Panorama({ stop, initial, register }: { stop: typeof stops[number]; initial: boolean; register: (node: SVGGElement | null) => void }) {
+  const [failed, setFailed] = useState<string[]>([])
+  return <g ref={register} visibility={initial ? 'visible' : 'hidden'} clipPath="url(#panorama-sector)">
+    <path d={shoreline} fill={stop.color} />
+    <path d={shoreline} fill="url(#panorama-grain)" opacity=".36" />
+    <path d="M246 500a254 254 0 0 1 508 0" fill="none" stroke="#744c56" strokeWidth="2.5" />
+    {[-88, -65, -39, -9, 25, 53, 82].map((angle, i) => <g key={angle} transform={`rotate(${angle} 500 500)`}>
+      <path d="M451 269q15-16 29-12 4-19 20-19 13 0 17 12 10-7 19 0l14 19Z" fill={i % 2 ? '#755b66' : '#655d7e'} />
+      <path d="M464 260q12-16 25-10m15 4q11-11 24-8" fill="none" stroke="#ead4b4" strokeWidth="2" strokeLinecap="round" />
+    </g>)}
+    {skyline.map(({ angle, width, source }) => {
+      const name = `${typeof source === 'number' ? 'arc' : source}-${stop.id}`
+      const x = 500 - width / 2
+      const y = 274 - width
+      const onError = () => setFailed((seen) => seen.includes(name) ? seen : [...seen, name])
+      return <g key={angle} transform={`rotate(${angle} 500 500)`}>
+        {failed.includes(name) ? <path d="M467 272v-44h11v-19h20v-14h14v14h16v19h9v44Z" fill="#83708d" stroke="#59465f" strokeWidth="2" /> :
+          typeof source === 'number'
+            ? <svg x={x} y={y} width={width} height={width} viewBox={`${source * 320} 0 320 320`} overflow="hidden">
+                <image href={art(name)} width="1280" height="320" onError={onError} />
+              </svg>
+            : <image href={art(name)} x={x} y={y} width={width} height={width} preserveAspectRatio="xMidYMax meet" onError={onError} />}
+      </g>
+    })}
+    <path d="M268 500a232 232 0 0 1 464 0" fill="none" stroke="#f4ddad" strokeWidth="4" />
+    <path d="M218 500h54m456 0h54" stroke="#50456b" strokeWidth="5" />
   </g>
 }
 
@@ -96,10 +122,6 @@ function Journey() {
   const current = useRef(0)
   const [active, setActive] = useState(0)
   const stopCount = stops.length - 1
-
-  useEffect(() => {
-    for (const stop of stops.slice(1)) new Image().src = art(`atlas-${stop.id}`)
-  }, [])
 
   function paintRim(stage: HTMLDivElement, chapter: number) {
     const outgoing = Math.floor(chapter)
@@ -184,11 +206,14 @@ function Journey() {
         </div>
         <div className="pointer-events-none absolute bottom-0 left-[var(--wheel-center)] z-[1] h-[var(--arc-height)] w-[var(--disc)] -translate-x-1/2 overflow-hidden">
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
-            <path d="M20.8 400a379.2 379.2 0 0 1 758.4 0Z" fill="#dfc8ad" />
+            <path d="M210 400a190 190 0 0 1 380 0Z" fill="#dfc8ad" />
           </svg>
           <svg viewBox="0 0 1000 500" role="img" aria-label={panoramaDescriptions[active]} className="absolute inset-0 size-full">
-            <defs><clipPath id="panorama-sector"><path d={segmentOutline} /></clipPath></defs>
-            {stops.map((stop, index) => <Panorama key={stop.id} name={`atlas-${stop.id}`} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
+            <defs>
+              <clipPath id="panorama-sector"><rect width="1000" height="502" /></clipPath>
+              <pattern id="panorama-grain" width="160" height="160" patternUnits="userSpaceOnUse"><image href="/art/grain.svg" width="160" height="160" /></pattern>
+            </defs>
+            {stops.map((stop, index) => <Panorama key={stop.id} stop={stop} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
           </svg>
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
