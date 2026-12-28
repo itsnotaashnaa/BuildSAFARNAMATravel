@@ -20,7 +20,6 @@ const landscapes = [
   'A Kerala houseboat, coconut palms, pink water lilies and a kingfisher beside the backwaters',
   'Howrah Bridge and a yellow Kolkata taxi, with a Bengal tiger among mangroves',
 ]
-const number = (i: number) => String(i + 1).padStart(2, '0')
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
 const turn = 180
@@ -261,7 +260,6 @@ export default function App() {
               {stops.map((stop, i) => <article key={stop.id} className="flex flex-col overflow-hidden rounded-[22px] border border-ink/25 bg-[#fff2e0]">
                 <div className="relative overflow-hidden">
                   <Art name={`field-${stop.id}`} alt={landscapes[i]} className="aspect-[1.65] w-full object-cover" />
-                  <span className="absolute top-3 left-3 rounded-full bg-cream px-3 py-1.5 text-xs font-bold tracking-widest">STOP {number(i)}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <p className="text-sm font-bold tracking-wider text-[#594294]">{stop.region}</p>
