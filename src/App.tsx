@@ -144,18 +144,13 @@ function Journey() {
   }
 
   return (
-    <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-labelledby="journey-title">
+    <section id="explore" ref={section} className="relative h-[435svh] motion-reduce:h-auto" aria-label="Explore India">
       <div ref={frame} className="sticky top-0 isolate h-[100svh] overflow-hidden bg-cream text-ink [--arc-height:min(65vw,43svh)] [--disc:min(115vw,86svh)] md:[--arc-height:calc(var(--disc)*.5)] md:[--disc:min(88vw,132svh,1280px)] motion-reduce:relative">
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] mix-blend-multiply [background-image:url(/art/grain.svg)]" />
         <JourneyNav />
         <div className="relative z-10 mx-auto flex max-w-[1480px] flex-col gap-5 px-5 pt-[5.1rem] md:flex-row md:items-start md:justify-between md:px-10 md:pt-[clamp(5.75rem,13svh,8.25rem)]">
-          <div>
-            <p className="mb-2 flex items-center gap-2 text-sm font-bold tracking-[.13em] text-rust uppercase"><Icon name="spark" className="size-4" /> The Indian road journal</p>
-            <h1 id="journey-title" className="font-display text-[clamp(2.25rem,4.1vw,4.4rem)] leading-[.94] font-extrabold tracking-[-.065em]">A journey <span className="text-rust lg:block">through India.</span></h1>
-            <p className="mt-3 flex items-center gap-2 text-sm font-bold text-rust md:mt-4"><Icon name="down" className="size-4" /> Scroll to drive</p>
-          </div>
           <div className="flex max-w-md flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-rust/25 pt-3 md:w-[clamp(12rem,21vw,19rem)] md:flex-col md:items-start md:justify-start md:gap-y-3">
-            <div aria-live="polite" aria-atomic="true">
+            <div aria-live="polite" aria-atomic="true" className={stops[active].id === 'delhi' ? 'text-center' : undefined}>
               <p className="text-sm font-bold tracking-[.11em] text-rust uppercase">{stops[active].region}</p>
               <h2 className="mt-1 font-display text-[clamp(1.55rem,2.7vw,2.8rem)] leading-none font-black tracking-[-.055em]">{stops[active].name}</h2>
               <p className="mt-2 hidden max-w-[24ch] text-sm leading-snug md:block">{stops[active].intro}</p>
