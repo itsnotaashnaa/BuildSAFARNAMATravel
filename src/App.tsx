@@ -75,9 +75,8 @@ function JourneyNav() {
       <div className="relative mx-auto flex max-w-[1480px] items-center justify-between gap-4 border-b border-rust/25 py-2 md:py-3">
         <Wordmark warm />
         <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex lg:gap-9">
-          {nav.filter(([, href]) => href !== '#plan').map(([text, href]) => <a key={href} href={href} className="inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-rust">{text}</a>)}
+          <a href="#about" className="inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-rust">About</a>
         </nav>
-        <a href="#plan" className="hidden min-h-11 items-center gap-2 rounded-full border border-rust/50 px-4 text-sm font-bold text-rust transition-colors hover:bg-rust hover:text-cream md:inline-flex">Plan Your Trip <Icon name="diagonal" className="size-4" /></a>
         <button ref={trigger} type="button" aria-expanded={menu} aria-controls="mobile-navigation" onClick={() => setMenu(!menu)} className="min-h-11 rounded-full border border-rust/50 px-4 text-sm font-bold text-rust md:hidden">{menu ? 'Close' : 'Menu'}</button>
         <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menu} className="absolute inset-x-0 top-full rounded-b-xl border border-rust/30 bg-cream p-2 shadow-lg md:hidden">
           {nav.map(([text, href]) => <a key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-semibold hover:bg-[#efc6aa]">{text}<Icon name="diagonal" className="size-4" /></a>)}
