@@ -189,7 +189,7 @@ function Journey() {
         <div className="relative z-10 mx-auto flex max-w-lg flex-col items-center gap-3 px-5 pt-[clamp(5.1rem,15svh,9rem)] text-center">
           <div aria-live="polite" aria-atomic="true">
             <p className="text-sm font-bold tracking-[.13em] text-rust uppercase">{stops[active].region}</p>
-            <h1 className="mt-1.5 font-display text-[clamp(2.35rem,5vw,4.6rem)] leading-[.97] font-black tracking-[-.06em]">{stops[active].name}</h1>
+            <h1 className="mt-1.5 font-journey-heading text-[clamp(2.35rem,5vw,4.6rem)] leading-[.97] font-normal tracking-[-1px]">{stops[active].name}</h1>
             <p className="mx-auto mt-2.5 max-w-[38ch] text-sm leading-snug">{stops[active].intro}</p>
           </div>
           <div className="flex items-center gap-2" role="group" aria-label="Journey navigation">
