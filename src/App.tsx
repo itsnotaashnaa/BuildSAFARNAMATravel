@@ -194,7 +194,6 @@ function Journey() {
             <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <div className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.38)] left-1/2 z-[2] h-[calc(var(--arc-height)*.032)] w-[calc(var(--disc)*.21)] -translate-x-1/2 rounded-[50%] bg-ink/40 blur-[2px]" aria-hidden="true" />
         <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-1/2 z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
       </div>
     </section>
