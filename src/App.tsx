@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
+import keralaPanorama from './assets/panorama-kerala.webp'
 
 const stops = [
   { id: 'maharashtra', name: 'Maharashtra', city: 'Mumbai', region: 'THE KONKAN COAST', color: '#f4a873', intro: 'Salt in the air, chai on the boil, and a city that never misses a beat.', things: ['Catch the sunset at the Gateway of India', 'Try vada pav and cutting chai in Mumbai', 'Take the long road into the Sahyadris'] },
@@ -12,6 +13,7 @@ const stops = [
 
 const nav = [['Explore India', '#explore'], ['Destinations', '#destinations'], ['Plan Your Trip', '#plan'], ['About', '#about']]
 const art = (name: string) => `/art/${name}.webp`
+const panoramaSrc = (id: string) => id === 'kerala' ? keralaPanorama : art(`panorama-${id}`)
 const landscapes = [
   'The Gateway of India, Sahyadri hills, Mumbai’s coastal railway and a giant squirrel among the leaves',
   'The Meenakshi Temple, a peacock, banana leaves, jasmine and the waves off Marina Beach',
@@ -56,12 +58,12 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
 }
 
-function Panorama({ name, initial, register }: { name: string; initial: boolean; register: (node: SVGGElement | null) => void }) {
+function Panorama({ src, initial, register }: { src: string; initial: boolean; register: (node: SVGGElement | null) => void }) {
   const [failed, setFailed] = useState(false)
   return <g ref={register} visibility={initial ? 'visible' : 'hidden'} clipPath="url(#panorama-sector)">
     {failed
       ? <g><path d="M26 502v-2a474 474 0 0 1 948 0v2h-243v-2a231 231 0 0 0-462 0v2Z" fill="#9285a6" /><text x="500" y="149" textAnchor="middle" fill="#211831" fontSize="21">Illustration unavailable</text></g>
-      : <image href={art(name)} width="1000" height="640" onError={() => setFailed(true)} />}
+      : <image href={src} width="1000" height="640" onError={() => setFailed(true)} />}
   </g>
 }
 
@@ -99,7 +101,7 @@ function Journey() {
   const stopCount = stops.length - 1
 
   useEffect(() => {
-    for (const stop of stops.slice(1)) new Image().src = art(`panorama-${stop.id}`)
+    for (const stop of stops.slice(1)) new Image().src = panoramaSrc(stop.id)
   }, [])
 
   function paintRim(stage: HTMLDivElement, chapter: number) {
@@ -189,7 +191,7 @@ function Journey() {
           </svg>
           <svg viewBox="0 0 1000 500" role="img" aria-label={panoramaDescriptions[active]} className="absolute inset-0 size-full">
             <defs><clipPath id="panorama-sector"><rect width="1000" height="502" /></clipPath></defs>
-            {stops.map((stop, index) => <Panorama key={stop.id} name={`panorama-${stop.id}`} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
+            {stops.map((stop, index) => <Panorama key={stop.id} src={panoramaSrc(stop.id)} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
           </svg>
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
