@@ -15,6 +15,10 @@
   --color-sun: #ffdc67;
   --color-rust: #494482;
   --color-clay: #6863ad;
+  --color-journal-cream: #f3e9d8;
+  --color-journal-sand: #d9b995;
+  --color-journal-vermilion: #963b30;
+  --color-journal-espresso: #38251f;
 }
 
 @layer base {
