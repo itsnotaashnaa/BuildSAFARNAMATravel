@@ -67,8 +67,8 @@ function Panorama({ src, initial, register }: { src: string; initial: boolean; r
   </g>
 }
 
-function Wordmark() {
-  return <a href="#top" aria-label="Safarnama home" className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] tracking-[-.025em]">SAFARNAMA</a>
+function Wordmark({ name = 'SAFARNAMA' }: { name?: string }) {
+  return <a href="#top" aria-label={`${name} home`} className="inline-flex min-h-11 items-center gap-2 font-display text-[25px] tracking-[-.025em]">{name}</a>
 }
 
 function JourneyNav() {
@@ -79,7 +79,7 @@ function JourneyNav() {
       if (event.key === 'Escape' && menu) { setMenu(false); trigger.current?.focus() }
     }}>
       <div className="relative mx-auto flex max-w-[1480px] items-center justify-between gap-4 border-b border-rust/25 py-2 md:py-3">
-        <Wordmark />
+        <Wordmark name="SAFARCHA" />
         <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex lg:gap-9">
           <a href="#about" className="inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-rust">About</a>
         </nav>
