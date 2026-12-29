@@ -193,7 +193,7 @@ function Journey() {
           <svg viewBox="0 0 1000 500" role="img" aria-label={panoramaDescriptions[active]} className="absolute inset-0 size-full">
             <defs><clipPath id="panorama-sector"><rect width="1000" height="502" /></clipPath></defs>
             {stops.map((stop, index) => <Panorama key={stop.id} src={panoramaSrc(stop.id)} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
-            <path d="M27 500H269M731 500H973" fill="none" stroke="#50456b" strokeWidth="2.5" vectorEffect="non-scaling-stroke" style={{ opacity: 'var(--seam-opacity, 0)', transformOrigin: '500px 500px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
+            <path d="M27 500H269M731 500H973" fill="none" stroke="#fff" strokeWidth="3.5" vectorEffect="non-scaling-stroke" style={{ opacity: 'var(--seam-opacity, 0)', transformOrigin: '500px 500px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
@@ -201,7 +201,7 @@ function Journey() {
             <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-[var(--wheel-center)] z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom" />
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-[var(--wheel-center)] z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_5px_7px_rgba(33,24,49,0.55)]" />
       </div>
     </section>
   )
