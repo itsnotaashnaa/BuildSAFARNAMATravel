@@ -107,6 +107,7 @@ function Journey() {
   function paintRim(stage: HTMLDivElement, chapter: number) {
     const outgoing = Math.floor(chapter)
     stage.style.setProperty('--journey-angle', `${-chapter * turn}deg`)
+    stage.style.setProperty('--seam-opacity', chapter > outgoing ? '1' : '0')
     // Adjacent half-turn panels share the same pivot and meet along a radial edge.
     sectors.current.forEach((panel, index) => {
       if (!panel) return
@@ -192,6 +193,7 @@ function Journey() {
           <svg viewBox="0 0 1000 500" role="img" aria-label={panoramaDescriptions[active]} className="absolute inset-0 size-full">
             <defs><clipPath id="panorama-sector"><rect width="1000" height="502" /></clipPath></defs>
             {stops.map((stop, index) => <Panorama key={stop.id} src={panoramaSrc(stop.id)} initial={index === 0} register={(node) => { sectors.current[index] = node }} />)}
+            <path d="M27 500H269M731 500H973" fill="none" stroke="#50456b" strokeWidth="2.5" vectorEffect="non-scaling-stroke" style={{ opacity: 'var(--seam-opacity, 0)', transformOrigin: '500px 500px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
           <svg viewBox="0 0 800 400" className="absolute inset-0 size-full" aria-hidden="true">
             <path d="M225 400a175 175 0 0 1 350 0" fill="none" stroke="#50456b" strokeWidth="29" />
