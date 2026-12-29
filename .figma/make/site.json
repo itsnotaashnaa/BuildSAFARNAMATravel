@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Discover India’s states through an immersive illustrated road trip, explore local culture and landmarks, and plan a personalized journey.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

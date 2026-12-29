@@ -15,12 +15,12 @@ const nav = [['Explore India', '#explore'], ['Destinations', '#destinations'], [
 const art = (name: string) => `/art/${name}.webp`
 const panoramaSrc = (id: string) => id === 'kerala' ? keralaPanorama : art(`panorama-${id}`)
 const landscapes = [
-  'The Gateway of India on a quiet waterfront, with Mumbai’s skyline fading into the haze',
-  'The terracotta gopurams of Meenakshi Temple rising against a cream sky',
-  'India Gate with Mughal domes and pavilions softened by dust in the distance',
-  'The repeating sandstone arches of Hawa Mahal, with a distant hill fort in the haze',
-  'A woven-roof houseboat on still Kerala backwaters, with coconut palms along the bank',
-  'Howrah Bridge over the Hooghly beside Kolkata’s heritage buildings and a tram',
+  'The Gateway of India, Sahyadri hills, Mumbai’s coastal railway and a giant squirrel among the leaves',
+  'The Meenakshi Temple, a peacock, banana leaves, jasmine and the waves off Marina Beach',
+  'India Gate, the Red Fort, bright bougainvillea and a peafowl in Delhi',
+  'Hawa Mahal, a stepwell, a camel and a desert fox among the dunes and khejri trees',
+  'A Kerala houseboat, coconut palms, pink water lilies and a kingfisher beside the backwaters',
+  'Howrah Bridge and a yellow Kolkata taxi, with a Bengal tiger among mangroves',
 ]
 const action = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-bold transition-colors'
 const label = 'text-sm font-bold uppercase tracking-[.17em]'
@@ -56,37 +56,6 @@ function Art({ name, alt, className, eager }: { name: string; alt: string; class
   const [failed, setFailed] = useState(false)
   return failed ? <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`${className} grid place-items-center bg-[#5b58a4] text-cream`}><Icon name="spark" className="size-12" /></div> :
     <img src={art(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
-}
-
-function DestinationPlate({ index }: { index: number }) {
-  const [failed, setFailed] = useState(false)
-  const alt = landscapes[index]
-  return failed
-    ? <div className="grid aspect-[3/2] w-full place-items-center bg-journal-sand p-4 text-center text-sm" role="img" aria-label={`${alt}. Illustration unavailable.`}>Illustration unavailable</div>
-    : <img src={art(`journal-${stops[index].id}`)} alt={alt} width={1440} height={960} loading="lazy" onError={() => setFailed(true)} className="block h-auto w-full bg-journal-sand" />
-}
-
-const journalLink = 'inline-flex min-h-11 w-fit items-center gap-2.5 text-sm font-bold text-journal-vermilion underline decoration-1 underline-offset-[5px] transition-colors hover:text-journal-espresso'
-
-function DestinationCard({ index, onExplore }: { index: number; onExplore: () => void }) {
-  const stop = stops[index]
-  const wide = index % 4 === 0 || index % 4 === 3
-  return (
-    <article className={`min-w-0 ${wide ? 'lg:col-span-7' : 'lg:col-span-5 lg:mt-14'}`} aria-labelledby={`destination-${stop.id}`}>
-      <DestinationPlate index={index} />
-      <div className="mt-5 border-t border-journal-sand pt-4 sm:mt-6 sm:pt-5">
-        <p className="text-sm font-bold uppercase tracking-[.15em] text-journal-vermilion">{stop.region}</p>
-        <h3 id={`destination-${stop.id}`} className="mt-2 font-display text-[clamp(2.5rem,4.4vw,4.65rem)] leading-none tracking-[-.045em]">{stop.name}</h3>
-        <p className="mt-3 max-w-[44ch] text-base leading-relaxed">{stop.intro}</p>
-        <ul className="mt-5 grid gap-2 text-sm leading-relaxed">
-          {stop.things.map((thing) => <li key={thing} className="flex items-start gap-2.5"><Icon name="chakra" className="mt-[3px] size-3.5 shrink-0 text-journal-vermilion" />{thing}</li>)}
-        </ul>
-        <button type="button" aria-haspopup="dialog" aria-label={`Explore destination: ${stop.name}`} onClick={onExplore} className={`${journalLink} mt-4`}>
-          Explore destination <Icon name="diagonal" className="size-4 shrink-0" />
-        </button>
-      </div>
-    </article>
-  )
 }
 
 function Panorama({ src, initial, register }: { src: string; initial: boolean; register: (node: SVGGElement | null) => void }) {
@@ -238,16 +207,16 @@ function Journey() {
   )
 }
 
-function Modal({ children, onClose, editorial = false }: { children: ReactNode; onClose: () => void; editorial?: boolean }) {
+function Modal({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     return () => { dialog.close() }
   }, [])
-  return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className={`fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[88dvh] w-full max-w-none overflow-hidden p-0 sm:inset-0 sm:m-auto ${editorial ? 'bg-journal-cream text-journal-espresso backdrop:bg-journal-espresso/75 sm:w-[min(92vw,640px)]' : 'rounded-t-3xl bg-cream text-ink shadow-2xl backdrop:bg-[#211635]/80 sm:w-[min(92vw,560px)] sm:rounded-3xl'}`}>
+  return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-cream p-0 text-ink shadow-2xl backdrop:bg-[#211635]/80 sm:inset-0 sm:m-auto sm:w-[min(92vw,560px)] sm:rounded-3xl">
     <div className="relative">
-      <button type="button" autoFocus aria-label="Close" onClick={onClose} className={`absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-full ${editorial ? 'bg-journal-cream text-journal-espresso hover:bg-journal-sand' : 'bg-cream text-ink hover:bg-sun'}`}><Icon name="close" /></button>
+      <button type="button" autoFocus aria-label="Close" onClick={onClose} className="absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-full bg-cream text-ink hover:bg-sun"><Icon name="close" /></button>
       <div className="max-h-[88dvh] overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0">{children}</div>
     </div>
   </dialog>
@@ -283,14 +252,26 @@ export default function App() {
     <>
       <main id="top">
         <Journey />
-        <section id="destinations" aria-labelledby="destinations-title" className="bg-journal-cream text-journal-espresso">
-          <div className="mx-auto max-w-[84rem] px-5 py-16 sm:px-8 md:py-24 lg:px-14 lg:py-28">
-            <header className="mb-9 grid items-end gap-5 border-b border-journal-vermilion pb-7 md:mb-13 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-8 lg:pb-9">
-              <h2 id="destinations-title" className="font-display text-[clamp(3.25rem,9vw,9rem)] leading-[.95] tracking-[-.055em]">Take a <span className="text-journal-vermilion">detour.</span></h2>
-              <p className="max-w-[31ch] text-base leading-relaxed md:pb-1 lg:text-lg">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
-            </header>
-            <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-x-14 lg:gap-y-20">
-              {stops.map((stop, i) => <DestinationCard key={stop.id} index={i} onExplore={() => setDetails(i)} />)}
+        <section id="destinations" className="relative bg-cream text-ink">
+          <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:url(/art/grain.svg)]" />
+          <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:px-12 md:py-24">
+            <div className="mb-9 flex flex-wrap items-end justify-between gap-4 md:mb-12">
+              <h2 className="font-display text-[clamp(2.65rem,7vw,6.5rem)] leading-[.91] tracking-[-.035em]">Take a <span className="text-rust">detour.</span></h2>
+              <p className="max-w-68 text-base leading-relaxed">Six stops, six different worlds. Pick a place and see what’s waiting just around the corner.</p>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {stops.map((stop, i) => <article key={stop.id} className="flex flex-col overflow-hidden rounded-[22px] border border-ink/25 bg-[#fff2e0]">
+                <div className="relative overflow-hidden">
+                  <Art name={`field-${stop.id}`} alt={landscapes[i]} className="aspect-[1.65] w-full object-cover" />
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="text-sm font-bold tracking-wider text-[#594294]">{stop.region}</p>
+                  <h3 className="mt-1 font-display text-[2rem] leading-tight tracking-[-.02em]">{stop.name}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed">{stop.intro}</p>
+                  <ul className="mt-4 mb-5 grid gap-1.5 text-sm leading-snug">{stop.things.map((thing) => <li key={thing} className="flex gap-2"><Icon name="chakra" className="mt-0.5 size-4 shrink-0 text-[#000080]" />{thing}</li>)}</ul>
+                  <button type="button" aria-haspopup="dialog" onClick={() => setDetails(i)} style={{ backgroundColor: stop.color }} className={`${action} mt-auto w-full justify-between text-ink hover:brightness-95 sm:w-auto sm:justify-center sm:self-start`}>Explore destination <Icon name="diagonal" className="size-4 shrink-0" /></button>
+                </div>
+              </article>)}
             </div>
           </div>
         </section>
@@ -322,15 +303,15 @@ export default function App() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><p className="font-display text-xl">The best stories happen along the way.</p><a href="#top" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-sun">Back to top <Icon name="diagonal" className="size-4" /></a></div>
         </div>
       </footer>
-      {selected && <Modal editorial onClose={() => setDetails(null)}>
-        <DestinationPlate index={details!} />
+      {selected && <Modal onClose={() => setDetails(null)}>
+        <Art name={`field-${selected.id}`} alt={landscapes[details!]} className="aspect-[2] w-full object-cover" />
         <div className="p-6 md:p-8">
-          <p className={`${label} text-journal-vermilion`}>{selected.region}</p>
+          <p className={`${label} text-[#594294]`}>{selected.region}</p>
           <h2 id="dialog-title" className="mt-1 font-display text-4xl tracking-[-.02em]">{selected.name}</h2>
           <p className="mt-3">{selected.intro}</p>
           <h3 className="mt-5 font-bold">Three reasons to stop</h3>
           <ol className="mt-2 list-decimal space-y-1 pl-5">{selected.things.map((thing) => <li key={thing}>{thing}</li>)}</ol>
-          <a href="#plan" onClick={() => { setDestination(selected.id); setDetails(null) }} className={`${journalLink} mt-5`}>Plan this trip <Icon name="right" className="size-4" /></a>
+          <a href="#plan" onClick={() => { setDestination(selected.id); setDetails(null) }} className={`${action} mt-6 bg-ink text-cream hover:bg-[#523779]`}>Plan this trip <Icon name="right" className="size-4" /></a>
         </div>
       </Modal>}
       {trip && tripStop && <Modal onClose={() => setTrip(null)}>
