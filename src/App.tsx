@@ -201,7 +201,7 @@ function Journey() {
             <circle cx="400" cy="400" r="175" fill="none" stroke="#ffe093" strokeWidth="1.7" strokeDasharray="8 11" style={{ transformOrigin: '400px 400px', transform: 'rotate(var(--journey-angle, 0deg))' }} />
           </svg>
         </div>
-        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-[var(--wheel-center)] z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_5px_7px_rgba(33,24,49,0.55)]" />
+        <Art name="rim-rickshaw" alt="An illustrated yellow and periwinkle auto rickshaw driving through the region" eager className="pointer-events-none absolute bottom-[calc(var(--arc-height)*.39)] left-[var(--wheel-center)] z-[3] aspect-[1.36] w-[calc(var(--disc)*.26)] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_8px_10px_rgba(33,24,49,0.8)]" />
       </div>
     </section>
   )
